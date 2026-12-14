@@ -1,13 +1,12 @@
 import { inBulgaria, type Coordinates } from './boundary.ts';
 import { googleAuthenticationSignal, googleRequestSignal, loadGoogleMaps, waitForGoogle } from './google-maps.ts';
-import type { LocationSeed } from './locations.ts';
 
 export class PanoramaError extends Error {}
 export interface GooglePanoramaLocation { pano: string; point: Coordinates }
 let metadataService: google.maps.StreetViewService | undefined;
 
 export async function findPanorama(
-  seed: LocationSeed, key: string, lifetime: AbortSignal,
+  [lng, lat]: Coordinates, key: string, lifetime: AbortSignal,
 ): Promise<GooglePanoramaLocation | undefined> {
   const signal = googleRequestSignal(lifetime, 8000);
   signal.throwIfAborted();
@@ -15,7 +14,6 @@ export async function findPanorama(
     const [, , streetView] = await waitForGoogle(loadGoogleMaps(key), signal);
     signal.throwIfAborted();
     metadataService ??= new streetView.StreetViewService();
-    const [lng, lat] = seed.point;
     const { data } = await waitForGoogle(metadataService.getPanorama({
       location: { lat, lng }, radius: 150, preference: streetView.StreetViewPreference.NEAREST,
       sources: [streetView.StreetViewSource.GOOGLE, streetView.StreetViewSource.OUTDOOR],

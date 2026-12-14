@@ -5,6 +5,8 @@ import { initializeLanguage, lang } from './i18n.ts';
 import { getSupabaseClient } from './supabase-client.ts';
 import { catalogDraft, catalogStatuses, type CatalogRow, type CatalogStatus } from './admin-catalog.ts';
 
+import { regionOf, type Environment } from './location-catalog.ts';
+
 initializeShell('admin');
 initializeLanguage();
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -13,22 +15,27 @@ const format = (n: number) => new Intl.NumberFormat(lang()).format(n);
 const client = getSupabaseClient();
 const setModerationAccess = client && initializeLeaderboardAdmin(client);
 const pageSize = 20;
+const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
+const catalogTable = 'google_location_catalog';
 type Access = 'loading' | 'configuration' | 'signin' | 'denied' | 'error' | 'allowed';
 let access: Access = 'loading';
 let owner: string | undefined;
 let accessRev = 0, listRev = 0, offset = 0;
 let edit: CatalogRow | undefined, deletion: CatalogRow | undefined;
+let transition: { row: CatalogRow; status: CatalogStatus } | undefined;
+let transitionAbort: AbortController | undefined;
+let transitionMessage: 'checking' | 'configuration' | 'unavailable' | 'conflict' | 'network' | undefined;
 let saveBusy = false, deleteBusy = false;
 let rows: CatalogRow[] = [], count = 0, stats: Record<CatalogStatus, number | null> | undefined;
 let listState: 'loading' | 'error' | 'ok' = 'ok';
 let filter = { prefix: '', status: '' };
-type EditError = 'id' | 'coordinates' | 'status' | 'conflict' | 'duplicate' | 'network';
+type EditError = 'name' | 'coordinates' | 'environment' | 'conflict' | 'duplicate' | 'network';
 let editError: EditError | undefined, deleteError: EditError | undefined;
 
 const statuses = () => ({
-  verified: tr('Verified', 'Проверени'),
-  pending: tr('Pending', 'Чакат проверка'),
-  unavailable: tr('Unavailable', 'Недостъпни'),
+  draft: tr('Draft', 'Чернова'),
+  verified: tr('Verified', 'Проверено'),
+  published: tr('Published', 'Публикувано'),
 });
 const region = (key: string) => ({
   Northwest: 'Северозапад', 'North Central': 'Северен централен район', Northeast: 'Североизток',
@@ -36,11 +43,11 @@ const region = (key: string) => ({
 }[key] ?? tr('Unknown region','Неизвестен район'));
 function feedback(code?: EditError) {
   return code ? ({
-    id: tr('Enter a panorama ID with 1 to 24 digits.', 'Въведи ID на панорама от 1 до 24 цифри.'),
-    coordinates: tr('Enter decimal coordinates inside Bulgaria.', 'Въведи десетични координати в България.'),
-    status: tr('Choose an environment and draft status.', 'Избери среда и статус на черновата.'),
+    name: tr('Enter a location name of up to 80 characters.', 'Въведи име на място до 80 знака.'),
+    coordinates: tr('Enter coordinates inside Bulgaria with up to five decimal places.', 'Въведи координати в България с до пет знака след десетичния разделител.'),
+    environment: tr('Choose an environment.', 'Избери среда.'),
     conflict: tr('The record or your access changed. Close this form and refresh the list.', 'Записът или достъпът са променени. Затвори формата и обнови списъка.'),
-    duplicate: tr('A panorama with this ID already exists.', 'Вече има панорама с този ID.'),
+    duplicate: tr('A location with these coordinates already exists.', 'Вече има място с тези координати.'),
     network: tr('The change could not be confirmed. Refresh the list before trying again.', 'Промяната не е потвърдена. Обнови списъка, преди да опиташ отново.'),
   })[code] : '';
 }
@@ -52,6 +59,8 @@ function setAccess(state: Access) {
     ++listRev; rows = []; count = 0; stats = undefined; offset = 0;
     el<HTMLDialogElement>('admin-editor').close();
     el<HTMLDialogElement>('admin-delete').close();
+    el<HTMLDialogElement>('admin-transition').close();
+    transitionAbort?.abort();
   }
   render();
 }
@@ -96,34 +105,80 @@ function renderList() {
   for (const row of rows) {
     const li = document.createElement('li'), data = document.createElement('div'), actions = document.createElement('div');
     actions.className = 'account-actions';
-    const id = document.createElement('strong'), detail = document.createElement('small');
-    id.textContent = row.panorama_id;
-    const coordinates = row.metadata.coordinates.map(v => new Intl.NumberFormat(lang(),{ maximumFractionDigits: 5 }).format(v)).join(' / ');
-    const title = lang() === 'bg' ? region(row.metadata.region) : row.metadata.region;
-    detail.textContent = `${labels[row.verification_status]} · ${title} · ${coordinates}`;
-    data.append(id, detail);
-    li.append(data);
-    if (row.verification_status === 'verified') {
-      ul.append(li);
-      continue;
+    const name = document.createElement('strong'), detail = document.createElement('small');
+    name.textContent = row.name;
+    const point: [number, number] = [row.longitude, row.latitude];
+    const coordinates = point.map(value => new Intl.NumberFormat(lang(), { maximumFractionDigits: 5 }).format(value)).join(' / ');
+    const regionName = regionOf(point);
+    const title = lang() === 'bg' ? region(regionName) : regionName;
+    detail.textContent = [labels[row.status], title, environmentLabel(row.environment), coordinates].join(' · ');
+    data.append(name, detail);
+    li.append(data, actions);
+    const addAction = (label: string, handler: () => void, className = '') => {
+      const action = document.createElement('button');
+      action.type = 'button';
+      action.className = className;
+      action.textContent = label;
+      action.setAttribute('aria-label', label + ' · ' + row.name);
+      action.onclick = handler;
+      actions.append(action);
+    };
+    if (row.status === 'draft') {
+      addAction(tr('Edit', 'Редактирай'), () => openEditor(row));
+      addAction(tr('Verify', 'Провери'), () => openTransition(row, 'verified'));
+      addAction(tr('Delete', 'Изтрий'), () => {
+        deletion = row;
+        deleteError = undefined;
+        renderDialogs();
+        el<HTMLDialogElement>('admin-delete').showModal();
+      }, 'admin-danger');
+    } else {
+      if (row.status === 'verified') addAction(tr('Publish', 'Публикувай'), () => openTransition(row, 'published'), 'primary');
+      addAction(row.status === 'published' ? tr('Unpublish', 'Спри публикуването') : tr('Return to draft', 'Върни в чернова'),
+        () => openTransition(row, 'draft'));
     }
-    const update = document.createElement('button'); update.type = 'button'; update.textContent = tr('Edit','Редактирай');
-    update.setAttribute('aria-label',tr(`Edit panorama ${row.panorama_id}`,`Редактирай панорама ${row.panorama_id}`));
-    update.onclick = () => openEditor(row);
-    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'admin-danger';
-    remove.textContent = tr('Delete','Изтрий');
-    remove.setAttribute('aria-label',tr(`Delete panorama ${row.panorama_id}`,`Изтрий панорама ${row.panorama_id}`));
-    remove.onclick = () => { deletion = row; deleteError = undefined; renderDialogs(); el<HTMLDialogElement>('admin-delete').showModal(); };
-    actions.append(update, remove); li.append(actions); ul.append(li);
+    ul.append(li);
   }
 }
+const environmentLabel = (environment: Environment) => ({
+  urban: tr('Urban', 'Градска'),
+  rural: tr('Rural', 'Извънградска'),
+  unknown: tr('Unknown', 'Неизвестна'),
+})[environment];
+
 function renderDialogs() {
-  el('admin-editor-title').textContent = edit ? tr('Edit panorama draft','Редактирай панорама') : tr('Add panorama draft','Добави чернова за панорама');
+  el('admin-editor-title').textContent = edit ? tr('Edit location draft','Редактирай чернова') : tr('Add location draft','Добави чернова за място');
   el('draft-feedback').textContent = feedback(editError);
   el('delete-feedback').textContent = feedback(deleteError);
   if (deletion) el('admin-delete-message').textContent = tr(
-    `Permanently remove panorama ${deletion.panorama_id}? It will be removed from the server catalog.`,
-    `Да се изтрие ли окончателно панорама ${deletion.panorama_id}? Тя ще бъде премахната от каталога на сървъра.`);
+    `Permanently delete the draft for ${deletion.name}?`,
+    `Да се изтрие ли окончателно черновата за ${deletion.name}?`);
+  if (!transition) return;
+  const { row, status } = transition;
+  const action = status === 'verified' ? tr('Check Street View', 'Провери в Street View') :
+    status === 'published' ? tr('Publish', 'Публикувай') :
+      row.status === 'published' ? tr('Unpublish', 'Спри публикуването') : tr('Return to draft', 'Върни в чернова');
+  el('transition-title').textContent = action + ' · ' + row.name;
+  el('transition-confirm').textContent = action;
+  el('transition-message').textContent = status === 'verified'
+    ? tr('Check for official outdoor Street View coverage within 150 m of these coordinates.', 'Провери за официални кадри на открито от Street View до 150 м от координатите.')
+    : status === 'published'
+      ? tr('New games can use this location after publication.', 'След публикуване новите игри могат да използват това място.')
+      : tr('This location will return to draft and must be checked again before publication.', 'Мястото ще се върне в чернова и трябва да се провери отново преди публикуване.');
+  el('transition-feedback').textContent = transitionMessage ? ({
+    checking: tr('Checking Street View coverage…', 'Проверка на покритието в Street View…'),
+    configuration: tr('Google Maps is not configured in this build.', 'Google Maps не е настроен в тази версия.'),
+    unavailable: tr('No suitable Street View coverage was found.', 'Няма подходящо покритие в Street View.'),
+    conflict: feedback('conflict'),
+    network: tr('Could not complete the action. Check the connection and try again.', 'Действието не завърши. Провери връзката и опитай отново.'),
+  })[transitionMessage] : '';
+}
+function openTransition(row: CatalogRow, status: CatalogStatus) {
+  if (transitionAbort) return;
+  transition = { row, status };
+  transitionMessage = undefined;
+  renderDialogs();
+  el<HTMLDialogElement>('admin-transition').showModal();
 }
 async function load(reset = false) {
   if (!client || access !== 'allowed') return;
@@ -132,12 +187,12 @@ async function load(reset = false) {
   listState = 'loading';
   renderList();
   try {
-    let q = client.from('location_catalog').select('panorama_id,metadata,verification_status,admin_revision',{ count: 'exact' });
-    if (filter.prefix) q = q.like('panorama_id', `${filter.prefix}%`);
-    if (filter.status) q = q.eq('verification_status', filter.status);
+    let q = client.from(catalogTable).select('id,name,longitude,latitude,environment,status,admin_revision',{ count: 'exact' });
+    if (filter.prefix) q = q.ilike('name', filter.prefix.replace(/[\\%_*]/g, '\\$&') + '%');
+    if (filter.status) q = q.eq('status', filter.status);
     const [page, ...totals] = await Promise.all([
-      q.order('panorama_id').range(offset, offset + pageSize - 1),
-      ...catalogStatuses.map(status => client.from('location_catalog').select('panorama_id',{ count: 'exact', head: true }).eq('verification_status',status)),
+      q.order('name').order('id').range(offset, offset + pageSize - 1),
+      ...catalogStatuses.map(status => client.from(catalogTable).select('id',{ count: 'exact', head: true }).eq('status',status)),
     ]);
     if (revision !== listRev || access !== 'allowed') return;
     if (page.error) throw page.error;
@@ -171,12 +226,10 @@ async function checkAccess() {
 }
 function openEditor(row?: CatalogRow) {
   edit = row; editError = undefined;
-  const id = el<HTMLInputElement>('draft-id');
-  id.value = row?.panorama_id ?? ''; id.readOnly = !!row;
-  el<HTMLInputElement>('draft-long').value = String(row?.metadata.coordinates[0] ?? '');
-  el<HTMLInputElement>('draft-lat').value = String(row?.metadata.coordinates[1] ?? '');
-  el<HTMLSelectElement>('draft-env').value = row?.metadata.environment ?? 'unknown';
-  el<HTMLSelectElement>('draft-status').value = row?.verification_status === 'unavailable' ? 'unavailable' : 'pending';
+  el<HTMLInputElement>('draft-name').value = row?.name ?? '';
+  el<HTMLInputElement>('draft-long').value = String(row?.longitude ?? '');
+  el<HTMLInputElement>('draft-lat').value = String(row?.latitude ?? '');
+  el<HTMLSelectElement>('draft-env').value = row?.environment ?? 'unknown';
   renderDialogs();
   el<HTMLDialogElement>('admin-editor').showModal();
 }
@@ -197,18 +250,17 @@ el<HTMLDialogElement>('admin-delete').oncancel = event => { if (deleteBusy) even
 el<HTMLFormElement>('admin-editor-form').onsubmit = async event => {
   event.preventDefault();
   if (!client || access !== 'allowed' || saveBusy) return;
-  const draft = catalogDraft(el<HTMLInputElement>('draft-id').value,el<HTMLInputElement>('draft-long').value,
-    el<HTMLInputElement>('draft-lat').value, el<HTMLSelectElement>('draft-env').value,el<HTMLSelectElement>('draft-status').value);
+  const draft = catalogDraft(el<HTMLInputElement>('draft-name').value, el<HTMLInputElement>('draft-long').value,
+    el<HTMLInputElement>('draft-lat').value, el<HTMLSelectElement>('draft-env').value);
   if (!draft.row) { editError = draft.error; renderDialogs(); return; }
   const revision = accessRev;
   const dialog = el<HTMLDialogElement>('admin-editor');
   const save = el<HTMLButtonElement>('draft-save');
   saveBusy = true; save.disabled = true; el<HTMLButtonElement>('draft-cancel').disabled = true; editError = undefined; renderDialogs();
   try {
-    const { panorama_id, ...update } = draft.row;
-    const base = client.from('location_catalog');
-    const req = edit ? base.update(update).eq('panorama_id', edit.panorama_id).eq('admin_revision', edit.admin_revision) : base.insert(draft.row);
-    const { data, error } = await req.select('panorama_id');
+    const base = client.from(catalogTable);
+    const req = edit ? base.update(draft.row).eq('id', edit.id).eq('admin_revision', edit.admin_revision) : base.insert(draft.row);
+    const { data, error } = await req.select('id');
     if (revision !== accessRev || access !== 'allowed') return;
     if (error) editError = error.code === '23505' ? 'duplicate' : error.code === '42501' ? 'conflict' : 'network';
     else if (!data?.length) editError = 'conflict';
@@ -224,14 +276,59 @@ el<HTMLFormElement>('admin-delete-form').onsubmit = async event => {
   const confirm = el<HTMLButtonElement>('delete-confirm');
   deleteBusy = true; confirm.disabled = true; el<HTMLButtonElement>('delete-cancel').disabled = true; deleteError = undefined; renderDialogs();
   try {
-    const { data, error } = await client.from('location_catalog').delete()
-      .eq('panorama_id', row.panorama_id).eq('admin_revision',row.admin_revision).select('panorama_id');
+    const { data, error } = await client.from(catalogTable).delete()
+      .eq('id', row.id).eq('admin_revision', row.admin_revision).select('id');
     if (revision !== accessRev || access !== 'allowed') return;
     if (error) deleteError = error.code === '42501' ? 'conflict' : 'network';
     else if (!data?.length) deleteError = 'conflict';
-    else { dialog.close(); showToast(tr('Panorama deleted.','Панорамата е изтрита.')); void load(); }
+    else { dialog.close(); showToast(tr('Draft deleted.','Черновата е изтрита.')); void load(); }
   } catch { if (revision === accessRev) deleteError = 'network'; }
   finally { deleteBusy = false; confirm.disabled = false; el<HTMLButtonElement>('delete-cancel').disabled = false; renderDialogs(); }
+};
+const transitionDialog = el<HTMLDialogElement>('admin-transition');
+const transitionConfirm = el<HTMLButtonElement>('transition-confirm');
+const transitionCancel = el<HTMLButtonElement>('transition-cancel');
+transitionCancel.onclick = () => transitionDialog.close();
+transitionDialog.oncancel = event => { if (transitionAbort) event.preventDefault(); };
+el<HTMLFormElement>('admin-transition-form').onsubmit = async event => {
+  event.preventDefault();
+  if (!client || access !== 'allowed' || !transition || transitionAbort) return;
+  const { row, status } = transition;
+  const revision = accessRev;
+  transitionAbort = new AbortController();
+  const { signal } = transitionAbort;
+  transitionCancel.disabled = transitionConfirm.disabled = true;
+  transitionMessage = undefined;
+  try {
+    if (status === 'verified') {
+      if (!mapsKey) { transitionMessage = 'configuration'; return; }
+      transitionMessage = 'checking';
+      renderDialogs();
+      const { findPanorama } = await import('./panorama.ts');
+      if (!await findPanorama([row.longitude, row.latitude], mapsKey, signal)) {
+        transitionMessage = 'unavailable';
+        return;
+      }
+    }
+    signal.throwIfAborted();
+    const { data, error } = await client.rpc('admin_transition_google_location', {
+      p_id: row.id, p_revision: row.admin_revision, p_status: status,
+    }).abortSignal(signal);
+    if (revision !== accessRev || access !== 'allowed') return;
+    if (error) transitionMessage = error.code === '42501' ? 'conflict' : 'network';
+    else if (data !== true) transitionMessage = 'conflict';
+    else {
+      transitionDialog.close();
+      showToast(tr('Location status updated.', 'Статусът на мястото е обновен.'));
+      void load();
+    }
+  } catch {
+    if (revision === accessRev) transitionMessage = 'network';
+  } finally {
+    transitionAbort = undefined;
+    transitionCancel.disabled = transitionConfirm.disabled = false;
+    renderDialogs();
+  }
 };
 window.addEventListener('languagechange',render);
 client?.auth.onAuthStateChange((_event, session) => {

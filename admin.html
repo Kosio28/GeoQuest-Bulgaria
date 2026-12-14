@@ -8,8 +8,8 @@
 <body class="admin-page">
   <header class="masthead"></header>
   <main class="page-container">
-    <h1 data-en="Panorama catalog" data-bg="Каталог с панорами">Каталог с панорами</h1>
-    <p data-en="Manage starting locations. Only independently verified panoramas are published to the game." data-bg="Управлявай началните места. В играта се публикуват само независимо проверени панорами.">Управлявай началните места. В играта се публикуват само независимо проверени панорами.</p>
+    <h1 data-en="Location catalog" data-bg="Каталог с места">Каталог с места</h1>
+    <p data-en="Check Street View coverage before publishing starting locations." data-bg="Провери покритието на Street View, преди да публикуваш начални места.">Провери покритието на Street View, преди да публикуваш начални места.</p>
     <div class="card admin-gate" id="admin-gate">
       <p id="admin-status" role="status" aria-live="polite" data-dynamic></p>
       <button id="admin-sign-in" type="button" class="primary" data-en="Open account" data-bg="Отвори профила" hidden>Отвори профила</button>
@@ -18,10 +18,10 @@
     <section id="admin-workspace" hidden>
       <div class="admin-stats" aria-label="Catalog counts" id="admin-counts" data-dynamic></div>
       <form class="card admin-filters" id="admin-filters">
-        <div><label for="admin-search" data-en="Panorama ID begins with" data-bg="ID на панорама започва с">ID на панорама започва с</label>
-        <input id="admin-search" inputmode="numeric" pattern="[0-9]{0,24}" maxlength="24"></div>
-        <div><label for="admin-filter-status" data-en="Verification status" data-bg="Статус на проверката">Статус на проверката</label>
-        <select id="admin-filter-status"><option value="" data-en="All statuses" data-bg="Всички статуси">Всички статуси</option><option value="verified" data-en="Verified" data-bg="Проверена">Проверена</option><option value="pending" data-en="Pending" data-bg="Чака проверка">Чака проверка</option><option value="unavailable" data-en="Unavailable" data-bg="Недостъпна">Недостъпна</option></select></div>
+        <div><label for="admin-search" data-en="Location name begins with" data-bg="Името на мястото започва с">Името на мястото започва с</label>
+        <input id="admin-search" type="search" maxlength="80"></div>
+        <div><label for="admin-filter-status" data-en="Location status" data-bg="Статус на мястото">Статус на мястото</label>
+        <select id="admin-filter-status"><option value="" data-en="All statuses" data-bg="Всички статуси">Всички статуси</option><option value="draft" data-en="Draft" data-bg="Чернова">Чернова</option><option value="verified" data-en="Verified" data-bg="Проверено">Проверено</option><option value="published" data-en="Published" data-bg="Публикувано">Публикувано</option></select></div>
         <button type="submit" data-en="Apply filters" data-bg="Приложи филтрите">Приложи филтрите</button>
         <button id="admin-new" class="primary" type="button" data-en="Add draft" data-bg="Добави чернова">Добави чернова</button>
       </form>
@@ -75,11 +75,10 @@
     <form id="admin-editor-form">
       <h2 id="admin-editor-title" data-dynamic></h2>
       <div class="admin-editor-fields">
-        <div><label for="draft-id" data-en="Panorama ID" data-bg="ID на панорама">ID на панорама</label><input id="draft-id" inputmode="numeric" pattern="[0-9]{1,24}" maxlength="24" required></div>
+        <div><label for="draft-name" data-en="Location name" data-bg="Име на мястото">Име на мястото</label><input id="draft-name" maxlength="80" required></div>
         <div><label for="draft-long" data-en="Longitude" data-bg="Географска дължина">Географска дължина</label><input id="draft-long" inputmode="decimal" maxlength="24" required></div>
         <div><label for="draft-lat" data-en="Latitude" data-bg="Географска ширина">Географска ширина</label><input id="draft-lat" inputmode="decimal" maxlength="24" required></div>
         <div><label for="draft-env" data-en="Environment" data-bg="Среда">Среда</label><select id="draft-env"><option value="unknown" data-en="Unknown" data-bg="Неизвестна">Неизвестна</option><option value="urban" data-en="Urban" data-bg="Градска">Градска</option><option value="rural" data-en="Rural" data-bg="Извънградска">Извънградска</option></select></div>
-        <div><label for="draft-status" data-en="Status" data-bg="Статус">Статус</label><select id="draft-status"><option value="pending" data-en="Pending" data-bg="Чака проверка">Чака проверка</option><option value="unavailable" data-en="Unavailable" data-bg="Недостъпна">Недостъпна</option></select></div>
       </div>
       <p id="draft-feedback" role="status" aria-live="polite" data-dynamic></p>
       <div class="account-actions"><button type="button" id="draft-cancel" data-en="Cancel" data-bg="Отказ">Отказ</button><button type="submit" class="primary" id="draft-save" data-en="Save draft" data-bg="Запази черновата">Запази черновата</button></div>
@@ -87,10 +86,21 @@
   </dialog>
   <dialog class="modal" id="admin-delete" aria-labelledby="admin-delete-title">
     <form id="admin-delete-form">
-      <h2 id="admin-delete-title" data-en="Delete panorama?" data-bg="Да се изтрие ли панорамата?">Да се изтрие ли панорамата?</h2>
+      <h2 id="admin-delete-title" data-en="Delete draft?" data-bg="Да се изтрие ли черновата?">Да се изтрие ли черновата?</h2>
       <p id="admin-delete-message" data-dynamic></p>
       <p id="delete-feedback" role="status" aria-live="polite" data-dynamic></p>
       <div class="account-actions"><button type="button" id="delete-cancel" autofocus data-en="Cancel" data-bg="Отказ">Отказ</button><button type="submit" class="admin-danger" id="delete-confirm" data-en="Delete record" data-bg="Изтрий записа">Изтрий записа</button></div>
+    </form>
+  </dialog>
+  <dialog class="modal" id="admin-transition" aria-labelledby="transition-title">
+    <form id="admin-transition-form">
+      <h2 id="transition-title" data-dynamic></h2>
+      <p id="transition-message" data-dynamic></p>
+      <p id="transition-feedback" role="status" data-dynamic></p>
+      <div class="account-actions">
+        <button type="button" id="transition-cancel" autofocus data-en="Cancel" data-bg="Отказ">Отказ</button>
+        <button type="submit" class="primary" id="transition-confirm" data-dynamic></button>
+      </div>
     </form>
   </dialog>
   <script type="module" src="/src/admin.ts"></script>

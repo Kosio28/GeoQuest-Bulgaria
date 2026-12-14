@@ -131,7 +131,7 @@ async function chooseLocation(apiKey: string) {
     const seed = picker.next(pool, excluded);
     if (!seed) break;
     excluded.add(seed.id);
-    const found = await findPanorama(seed, apiKey, pageLifetime.signal);
+    const found = await findPanorama(seed.point, apiKey, pageLifetime.signal);
     if (found && !usedPanoramas.has(found.pano) && picker.canPlay(resolvedLocation(seed, found.point))) {
       return { seed, found };
     }

@@ -16,7 +16,7 @@
 .admin-editor-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); margin-bottom:var(--space-3); }
 .admin-editor-fields > div:first-child { grid-column:1 / -1; }
 .admin-danger { color:var(--color-error); }
-#draft-feedback:not(:empty),#delete-feedback:not(:empty),#moderation-error:not(:empty) { color:var(--color-error); }
+#transition-feedback:not(:empty),#draft-feedback:not(:empty),#delete-feedback:not(:empty),#moderation-error:not(:empty) { color:var(--color-error); }
 @media (max-width:760px) {
   .admin-filters { grid-template-columns:1fr 1fr; }
   .admin-stats .card,.admin-list,.admin-filters { padding:var(--space-3); }

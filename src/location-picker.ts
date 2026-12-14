@@ -1,7 +1,7 @@
 import { distanceMeters } from './game.ts';
 import { inBulgaria, type Coordinates } from './boundary.ts';
-import { separation } from './location-catalog.ts';
-import type { Environment, LocationSeed } from './locations.ts';
+import { separation, type Environment } from './location-catalog.ts';
+import type { LocationSeed } from './locations.ts';
 
 export const LOCATION_HISTORY_KEY = 'geoquest-google-location-history-v1';
 const LEGACY_HISTORY_KEY = 'geoquest-location-history-v1';
