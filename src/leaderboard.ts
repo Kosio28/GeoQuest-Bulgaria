@@ -81,7 +81,11 @@ async function load() {
   el<HTMLButtonElement>('previous').disabled = el<HTMLButtonElement>('more').disabled = true;
   try {
     if (!client) throw new Error('Configuration unavailable');
-    const {data,error} = await client.rpc('get_leaderboard',{p_mode:el<HTMLSelectElement>('mode').value || null,p_verified:el<HTMLSelectElement>('verification').value === 'verified',p_offset:offset,p_difficulty:el<HTMLSelectElement>('difficulty').value || null}).abortSignal(controller.signal);
+    const {data,error} = await client.rpc('get_leaderboard',{
+      p_mode:el<HTMLSelectElement>('mode').value || null,
+      p_offset:offset,
+      p_difficulty:el<HTMLSelectElement>('difficulty').value || null
+    }).abortSignal(controller.signal);
     if(version !== request) return;
     if(error) throw error;
     currentBoard = data as Board;
@@ -93,7 +97,7 @@ async function load() {
 }
 initializeShell('leaderboard');
 initializeLanguage();
-el('difficulty').onchange = el('mode').onchange = el('verification').onchange = () => { offset=0; void load(); };
+el('difficulty').onchange = el('mode').onchange = () => { offset=0; void load(); };
 el('more').onclick = () => { offset+=20; void load(); };
 el('previous').onclick = () => { offset=Math.max(0,offset-20); void load(); };
 el('board-retry').onclick = () => void load();
