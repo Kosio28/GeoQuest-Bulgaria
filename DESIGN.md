@@ -4,7 +4,7 @@
 
 Use `Logo()` from `src/Logo.ts` for every application brand lockup. The shared
 shell in `src/ui.ts` renders it on Play (including gameplay and results),
-Leaderboard, and Panorama Lab. Do not duplicate the markup or restore the old
+and Leaderboard. Do not duplicate the markup or restore the old
 letter G icon.
 
 `public/logo.svg` is the original supplied SVG vector and the single source for
@@ -42,7 +42,7 @@ must not alter page composition, gameplay, authentication, or database behavior.
 
 ## Verification
 
-Run `npm run build`. Check both public HTML pages and the development-only lab at desktop and mobile
+Run `npm run build`. Check the public pages at desktop and mobile
 widths for a loaded vector icon, unchanged wordmark, consistent spacing, no
 clipping, working home navigation, and the shared SVG favicon. Recheck English
 and Bulgarian and system light/dark preferences when updating the lockup.
@@ -110,8 +110,7 @@ column. The homepage shares those dimensions. Gameplay uses the measured
 
 The shared narrow-screen breakpoint is 760px. Navigation remains visible and
 wraps without hiding features, with the language control beside the wordmark.
-At 320px, labels use the caption size. At 1000px, split lab layouts become one
-column; below 480px, the podium stacks in rank order. Tables scroll inside their
+At 320px, labels use the caption size. Below 480px, the podium stacks in rank order. Tables scroll inside their
 container; the whole page must not scroll horizontally. Dialogs stay within the
 viewport and scroll internally. Map controls retain 44px touch targets.
 
@@ -158,7 +157,7 @@ switching languages while dialogs or results are visible.
 
 Before adding or changing a screen, inspect existing classes and controller
 contracts, reuse them, and add a token only when it represents a reusable design
-decision. A shared component change must work across Play, Leaderboard and Lab,
+decision. A shared component change must work across Play, Leaderboard and Admin,
 including account dialogs and gameplay/results states. Keep scoring, timing,
 location selection, map integration, Supabase/auth and database contracts outside
 presentation-only work.
@@ -169,8 +168,8 @@ presentation-only work.
   panorama gameplay, map, round result, final summary and replay.
 - `/leaderboard.html`: filters, loading/retry, empty/podium/table/pagination,
   and authenticated personal record.
-- Development-only `/lab.html`: retained panorama viewer, fullscreen, lookup, coverage and navigation tools. This page is excluded from public navigation and production build inputs by a separate concurrent change.
-- All three: signed-out sign-in/registration, signed-in public username settings,
+- `/admin.html`: access-controlled catalog and leaderboard administration.
+- All pages: signed-out sign-in/registration, signed-in public username settings,
   email, score history, paging and sign-out in the shared account dialog.
 
 There are no standalone login, registration, profile, settings or error routes.

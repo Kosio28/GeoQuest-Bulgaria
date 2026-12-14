@@ -9,12 +9,6 @@ const config = defineConfig({
         admin: resolve(import.meta.dirname, 'admin.html'),
         leaderboard: resolve(import.meta.dirname, 'leaderboard.html'),
       },
-      output: {
-        manualChunks(id) {
-          if (id.includes('/node_modules/mapillary-js/')) return 'mapillary';
-          if (id.includes('/node_modules/maplibre-gl/')) return 'maplibre';
-        },
-      },
     },
   },
 });

@@ -1,19 +1,17 @@
 import { t, lang } from './i18n.ts';
-import { isSupported, NavigationDirection, Viewer, type ViewerNavigationEdgeEvent } from 'mapillary-js';
-import 'mapillary-js/dist/mapillary.css';
 import { saveCompletedScore } from './account-entry.ts';
 import { Game, MAX_GAME_SCORE, MAX_ROUND_SCORE, ROUND_COUNT, DIFFICULTIES, SCORING_VERSION, type Difficulty, type Mode } from './game.ts';
 import { RoundClock } from './round-clock.ts';
 import { celebratePerfect, stopCelebration } from './celebration.ts';
-import { createGameMap, type GameMap } from './map-provider.ts';
-import type { Location } from './locations.ts';
+import { GoogleGuessMap } from './google-guess-map.ts';
+import { googleAuthenticationSignal } from './google-maps.ts';
+import { locationSeeds, resolvedLocation, type LocationSeed } from './locations.ts';
 import { GeographicPicker } from './location-picker.ts';
-import { loadLocationCatalog } from './catalog-loader.ts';
-import { describeError, MapillaryApiError } from './mapillary-api.ts';
-import { moveToCapture, PanoramaError, verifyCapture, viewerComponents } from './panorama.ts';
+import { findPanorama, PanoramaError, StreetViewGame, type GooglePanoramaLocation } from './panorama.ts';
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const token = import.meta.env.VITE_MAPILLARY_ACCESS_TOKEN?.trim() as string | undefined;
+const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
+const pageLifetime = new AbortController();
 const stage = byId('stage');
 const panel = byId('map-panel');
 const viewerContainer = byId('viewer');
@@ -21,38 +19,29 @@ const guessButton = byId<HTMLButtonElement>('guess');
 const toggle = byId<HTMLButtonElement>('toggle-map');
 const retry = byId<HTMLButtonElement>('retry');
 const next = byId<HTMLButtonElement>('next');
-const moves = byId('moves');
 const exploreStatus = byId('explore-status');
 const loadStatus = byId('load-status');
-const mapError = byId('map-error');
 const progress = byId('progress');
 const scoreStatus = byId('score-status');
 const retryScore = byId<HTMLButtonElement>('retry-score');
 const points = (value: number) => new Intl.NumberFormat(lang()).format(value);
 const distance = (meters: number | null) => meters === null ? t('No guess placed') : meters < 1000 ? points(Math.round(meters)) + ' ' + t('m') : new Intl.NumberFormat(lang(), { maximumFractionDigits: 2 }).format(meters / 1000) + ' ' + t('km');
-const failureText = (error: unknown) => error instanceof PanoramaError ? t(error.message) : describeError(error);
+const failureText = (error: unknown) => error instanceof Error ? t(error.message) : t('Google Maps could not load. Check your connection and retry.');
 let roundLoadError: unknown;
 
 let game: Game;
 let gameId: string;
-let viewer: Viewer | undefined;
-let viewerObserver: ResizeObserver | undefined;
-let map: GameMap | undefined;
-let mapStartup: AbortController | undefined;
-let mapPromise: Promise<GameMap> | undefined;
+let viewer: StreetViewGame | undefined;
+let map: GoogleGuessMap | undefined;
 let historyStorage: Storage | undefined;
 try { historyStorage = localStorage; } catch { /* Optional persistence. */ }
 const picker = new GeographicPicker(historyStorage);
-let locationPool: Location[] | undefined;
-let mapWarning: string | undefined;
-let roundLoadingMessage = 'Finding a verified Bulgarian panorama…';
-let movementError: unknown;
+let pendingLocation: { seed: LocationSeed; found: GooglePanoramaLocation } | undefined;
+let roundLoadingMessage = 'Finding a Bulgarian Street View panorama…';
 let scoreResult: Awaited<ReturnType<typeof saveCompletedScore>> | 'saving' | undefined;
 let used: Set<string>;
 let busy = false;
-let explorationVersion = 0;
-let currentId: string | undefined;
-let movingTo: string | undefined;
+let usedPanoramas: Set<string>;
 let difficulty: Difficulty = 'relaxed';
 const clock = new RoundClock();
 let ticking: ReturnType<typeof setInterval> | undefined;
@@ -76,8 +65,6 @@ function tick() {
 }
 document.addEventListener('visibilitychange', tick);
 window.addEventListener('focus', tick);
-const edgeStatuses = new Map<string, Partial<Record<'sequenceedges' | 'spatialedges', ViewerNavigationEdgeEvent['status']>>>();
-
 function setExpanded(expanded: boolean) {
   if (panel.classList.contains('expanded') === expanded && toggle.textContent === (expanded ? t('Shrink map') : t('Expand map'))) return;
   panel.classList.toggle('expanded', expanded);
@@ -128,219 +115,103 @@ function updateProgress() {
     ' · ' + t('Round') + ' ' + game.round + '/' + ROUND_COUNT + ' · ' + points(game.totalPoints) + ' ' + t('pts');
 }
 
-function getViewer(accessToken: string) {
-  if (viewer) return viewer;
-  if (!isSupported()) throw new PanoramaError(t('WebGL support is required for interactive panoramas.'));
-  viewer = new Viewer({ container: viewerContainer, accessToken, component: viewerComponents });
-  const onEdges = ({ type, status }: ViewerNavigationEdgeEvent) => {
-    if (game.mode === 'no-move') return;
-    const id = status.edges[0]?.source ?? movingTo ?? currentId;
-    if (!id) return;
-    const statuses = edgeStatuses.get(id) ?? {};
-    statuses[type] = status;
-    edgeStatuses.set(id, statuses);
-    if (!busy && id === currentId) renderMoves();
-  };
-  viewer.on('sequenceedges', onEdges);
-  viewer.on('spatialedges', onEdges);
-  viewerObserver = new ResizeObserver(() => {
-    if (!viewerContainer.hidden) viewer?.resize();
-  });
-  viewerObserver.observe(viewerContainer);
-  return viewer;
+function renderMoves() {
+  exploreStatus.textContent = game.canMove
+    ? t('Drag to look around and use Street View arrows to move.')
+    : t('No Move · Drag to look around. Scroll to zoom.');
 }
 
-const movementLabels = (): Partial<Record<NavigationDirection, string>> => ({
-  [NavigationDirection.Next]: t('Next photo'),
-  [NavigationDirection.Prev]: t('Previous photo'),
-  [NavigationDirection.StepForward]: t('Step forward'),
-  [NavigationDirection.StepBackward]: t('Step back'),
-  [NavigationDirection.StepLeft]: t('Step left'),
-  [NavigationDirection.StepRight]: t('Step right'),
-  [NavigationDirection.TurnLeft]: t('Turn left'),
-  [NavigationDirection.TurnRight]: t('Turn right'),
-  [NavigationDirection.TurnU]: t('Turn around'),
-});
-
-function renderMoves(message?: string) {
-  moves.replaceChildren();
-  if (!game.canMove || !currentId) {
-    exploreStatus.textContent = t('No Move · Drag to look around. Scroll to zoom.');
-    return;
+async function chooseLocation(apiKey: string) {
+  const excluded = new Set(used);
+  // Only unavailable, duplicate, or unsuitable panoramas consume another attempt.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const seed = picker.next(locationSeeds, excluded);
+    if (!seed) break;
+    excluded.add(seed.id);
+    const found = await findPanorama(seed, apiKey, pageLifetime.signal);
+    if (found && !usedPanoramas.has(found.pano) && picker.canPlay(resolvedLocation(seed, found.point))) {
+      return { seed, found };
+    }
   }
-  const { sequenceedges, spatialedges } = edgeStatuses.get(currentId) ?? {};
-  const edges = new Map([...sequenceedges?.edges ?? [], ...spatialedges?.edges ?? []]
-    .filter(edge => edge.source === currentId && edge.target !== currentId)
-    .map(edge => [edge.target, edge]));
-  const complete = sequenceedges?.cached && spatialedges?.cached;
-  if (edges.size || complete) picker.recordConnections(currentId, edges.size > 0);
-  exploreStatus.textContent = message ?? (busy ? t('Moving…') : edges.size ? t('Drag to look around. Scroll to zoom.')
-    : complete ? t('No connected photos here. You can still look around and zoom.') : t('Looking for nearby photos…'));
-  for (const edge of edges.values()) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = movementLabels()[edge.data.direction] ?? t('Nearby photo');
-    button.disabled = busy;
-    button.onclick = () => void explore(edge.target);
-    moves.append(button);
-  }
+  throw new PanoramaError('No more Bulgarian Street View panoramas were found. Try again.');
 }
 
-function credit(username?: string) {
-  const creator=byId('creator');
-  creator.replaceChildren();
-  if(username) {
-    const link=document.createElement('a');
-    link.textContent=username;
-    link.href='https://www.mapillary.com/app/?username='+encodeURIComponent(username);
-    creator.append(link,' · ');
-  }
-  const source=byId('credits').querySelector<HTMLAnchorElement>(':scope > a[href^="https://www.mapillary.com/"]');
-  if(source) source.href=currentId ? 'https://www.mapillary.com/app/?pKey='+encodeURIComponent(currentId) : 'https://www.mapillary.com/';
-}
-
-async function explore(id: string) {
-  if (!game.canMove || busy || !viewer || !token) return;
-  const version = ++explorationVersion;
-  busy = true;
-  guessButton.disabled = true;
-  movementError = undefined;
-  renderMoves();
-  try {
-    const image = await verifyCapture(token, id, true);
-    if (version !== explorationVersion) return;
-    movingTo = id;
-    await moveToCapture(viewer, id);
-    if (version !== explorationVersion) return;
-    currentId = id;
-    credit(image.creator?.username);
-  } catch (error) {
-    if (version === explorationVersion) movementError = error;
-  } finally {
-    if (version !== explorationVersion) return;
-    movingTo = undefined;
-    busy = false;
-    guessButton.disabled = game.state !== 'exploring' || !game.hasGuess;
-    if (game.state === 'exploring') renderMoves(movementError === undefined ? undefined : failureText(movementError));
-  }
-}
-
-function prepareMap() {
-  if (map) return map;
-  if (mapPromise) return mapPromise;
-  const startup = new AbortController();
-  mapStartup = startup;
-  mapWarning = undefined;
-  mapError.hidden = true;
-  const pending = createGameMap(byId('map'), point => {
-      if (clock.expired()) { submitGuess(true); return false; }
-      if (busy || !game.placeGuess(point)) return false;
-      guessButton.disabled = false;
-      return true;
-    }, message => {
-      mapWarning = message;
-      mapError.textContent = t(message);
-      mapError.hidden = false;
-    }, startup.signal);
-  mapPromise = pending.then(created => {
-    map = created;
-    return created;
-  }).finally(() => {
-    if (mapPromise === pending || mapStartup === startup) mapPromise = undefined;
-    if (mapStartup === startup) mapStartup = undefined;
-  });
-  return mapPromise;
+function chooseGuess(point: Parameters<Game['placeGuess']>[0]) {
+  if (clock.expired()) { submitGuess(true); return false; }
+  if (busy || !game.placeGuess(point)) return false;
+  guessButton.disabled = false;
+  return true;
 }
 
 async function loadRound() {
   if (game.state !== 'loading' || busy) return;
   busy = true;
   stopClock(); stopCelebration();
-  currentId = undefined;
-  edgeStatuses.clear();
   updateProgress();
   stage.classList.remove('revealed');
-  byId('results').hidden = byId('explore').hidden = byId('credits').hidden = panel.hidden = true;
+  byId('results').hidden = byId('explore').hidden = panel.hidden = true;
   byId('loading').hidden = false;
   viewerContainer.hidden = retry.hidden = true;
-  roundLoadError = movementError = undefined;
-  roundLoadingMessage = 'Finding a verified Bulgarian panorama…';
+  roundLoadError = undefined;
+  roundLoadingMessage = 'Finding a Bulgarian Street View panorama…';
   loadStatus.textContent = t(roundLoadingMessage);
-  let lastError: unknown;
-  const attempted = new Set<string>();
   try {
-    if (!token) throw new PanoramaError('Panoramas are unavailable in this version. Please contact the project team.');
-    locationPool ??= await loadLocationCatalog();
-    // Keep used starts out of the pool, and skip unavailable captures within this attempt.
-    while (true) {
-      // A provider outage must not turn one round into hundreds of API requests.
-      if (attempted.size >= 8) throw lastError ?? new PanoramaError('No more verified panoramas are available.');
-      const location = picker.next(locationPool, new Set([...used, ...attempted]));
-      if (!location) throw lastError ?? new PanoramaError('No more verified panoramas are available.');
-      const id = location.image.id;
-      attempted.add(id);
-      let image;
-      try {
-        image = await verifyCapture(token, id);
-        location.image.geometry = image.geometry;
-        if (!picker.canPlay(location)) continue;
-      } catch (error) {
-        if (error instanceof MapillaryApiError && ([401, 403, 429].includes(error.status) || error.code === 190)) throw error;
-        if (!(error instanceof MapillaryApiError) && !(error instanceof PanoramaError)) throw error;
-        lastError = error;
-        continue;
-      }
-      // Initialize the viewer with a measurable container before the first move.
-      viewerContainer.hidden = false;
-      const activeViewer = getViewer(token);
-      try {
-        movingTo = id;
-        await moveToCapture(activeViewer, id);
-      } catch (error) {
-        viewerContainer.hidden = true;
-        lastError = error;
-        continue;
-      }
-      panel.hidden = false;
-      toggle.hidden = guessButton.hidden = false;
-      guessButton.disabled = true;
-      expansionOverride = undefined;
-      pointerInside = interacting = false;
-      setExpanded(false);
-      roundLoadingMessage = 'Loading the guessing map…';
-      loadStatus.textContent = t(roundLoadingMessage);
-      panel.inert = true;
-      try {
-        (await prepareMap()).reset();
-      } catch {
-        map?.destroy();
-        map = undefined;
-        throw new PanoramaError('The guessing map could not start. Check your connection and retry.');
-      } finally {
-        panel.inert = false;
-      }
-      game.openRound(image.geometry.coordinates);
-      clock.start(DIFFICULTIES[difficulty]);
-      if (DIFFICULTIES[difficulty] !== null) ticking = setInterval(tick, 100);
-      tick();
-      used.add(id);
-      picker.recordPlayed(location);
-      currentId = id;
-      credit(image.creator?.username);
-      byId('loading').hidden = true;
-      byId('explore').hidden = byId('credits').hidden = false;
-      break;
+    if (!key || key === 'your_restricted_browser_key_here') throw new PanoramaError('Google Maps is not configured for this build.');
+    const signal = pageLifetime.signal;
+    pendingLocation ??= await chooseLocation(key);
+    const { seed, found } = pendingLocation;
+    viewerContainer.hidden = false;
+    viewerContainer.inert = true;
+    try {
+      viewer ??= await StreetViewGame.create(viewerContainer, key, signal);
+      await viewer.show(found.pano, signal);
+    } catch {
+      pendingLocation = undefined;
+      googleAuthenticationSignal.throwIfAborted();
+      throw new PanoramaError('Google Street View could not load this panorama. Check your connection and retry.');
     }
+
+    panel.hidden = false;
+    toggle.hidden = guessButton.hidden = false;
+    guessButton.disabled = true;
+    expansionOverride = undefined;
+    pointerInside = interacting = false;
+    setExpanded(false);
+    roundLoadingMessage = 'Loading the guessing map…';
+    loadStatus.textContent = t(roundLoadingMessage);
+    panel.inert = true;
+    try {
+      map ??= await GoogleGuessMap.create(byId('map'), chooseGuess, key, signal);
+      await map.waitUntilReady(signal);
+      map.reset();
+    } catch {
+      if (!map) byId('map').replaceChildren();
+      googleAuthenticationSignal.throwIfAborted();
+      throw new PanoramaError('The guessing map could not start. Check your connection and retry.');
+    }
+
+    game.openRound(found.point);
+    viewer.setNavigation(game.canMove);
+    used.add(seed.id);
+    usedPanoramas.add(found.pano);
+    picker.recordPlayed(resolvedLocation(seed, found.point), seed);
+    pendingLocation = undefined;
+    clock.start(DIFFICULTIES[difficulty]);
+    if (DIFFICULTIES[difficulty] !== null) ticking = setInterval(tick, 100);
+    tick();
+    byId('loading').hidden = true;
+    byId('explore').hidden = false;
+    renderMoves();
   } catch (error) {
+    viewer?.hide();
     viewerContainer.hidden = panel.hidden = true;
+    if (pageLifetime.signal.aborted) return;
     roundLoadError = error;
     loadStatus.textContent = failureText(error);
     retry.hidden = false;
     retry.focus();
   } finally {
-    movingTo = undefined;
-    busy = false;
-    if (currentId) renderMoves();
+    panel.inert = viewerContainer.inert = busy = false;
   }
 }
 
@@ -348,7 +219,8 @@ function showResult(focus = true) {
   const summary = game.state === 'summary';
   const result = game.results.at(-1)!;
   stage.classList.add('revealed');
-  viewerContainer.hidden = byId('explore').hidden = byId('credits').hidden = true;
+  viewer?.hide();
+  viewerContainer.hidden = byId('explore').hidden = true;
   toggle.hidden = guessButton.hidden = true;
   byId('results').hidden = false;
   const scores = byId('round-scores');
@@ -376,8 +248,6 @@ function showResult(focus = true) {
 
 function submitGuess(expired = false) {
   if ((!expired && busy) || !game.submit(performance.now(), expired || clock.expired())) return;
-  // A slow navigation request must not hold the result/next-round controls hostage.
-  explorationVersion++; busy = false; movingTo = undefined;
   stopClock();
   showResult();
   if (game.results.at(-1)?.points === MAX_ROUND_SCORE) celebratePerfect();
@@ -395,7 +265,7 @@ function submitGuess(expired = false) {
   }
 }
 guessButton.onclick = () => submitGuess();
-retry.onclick = () => { locationPool = undefined; void loadRound(); };
+retry.onclick = () => void loadRound();
 
 async function showSaveStatus(completed: Game, save: () => ReturnType<typeof saveCompletedScore>) {
   retryScore.hidden = true;
@@ -430,19 +300,18 @@ function renderScoreStatus() {
 }
 
 export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed') {
-  explorationVersion++;
   gameId = crypto.randomUUID();
   stopClock(); stopCelebration();
   difficulty = selectedDifficulty in DIFFICULTIES ? selectedDifficulty : 'relaxed';
   game = new Game(mode);
   picker.beginGame();
-  locationPool = undefined;
-  mapWarning = undefined;
+  pendingLocation = undefined;
   scoreResult = undefined;
   used = new Set();
+  usedPanoramas = new Set();
   scoreStatus.hidden = retryScore.hidden = true;
   retryScore.onclick = null;
-  byId('home').hidden = byId('credits').hidden = true;
+  byId('home').hidden = true;
   stage.hidden = progress.hidden = false;
   void loadRound();
 }
@@ -451,7 +320,6 @@ next.onclick = () => {
   if (busy) return;
   stopCelebration();
   if (game.state === 'summary') {
-    disposeRenderers();
     stage.hidden = progress.hidden = true;
     byId('home').hidden = false;
     byId('open-settings').focus();
@@ -462,20 +330,13 @@ next.onclick = () => {
   }
 };
 
-function disposeRenderers() {
-  explorationVersion++;
+window.addEventListener('pagehide', event => {
+  if (event.persisted) return;
+  pageLifetime.abort();
   stopClock(); stopCelebration();
-  viewerObserver?.disconnect();
-  viewerObserver = undefined;
-  viewer?.remove();
-  viewer = undefined;
-  mapStartup?.abort();
-  mapPromise = undefined;
+  viewer?.destroy();
   map?.destroy();
-  map = undefined;
-  edgeStatuses.clear();
-}
-window.addEventListener('pagehide', event => { if (!event.persisted) disposeRenderers(); });
+});
 
 window.addEventListener('languagechange', () => {
   if (!game || stage.hidden) return;
@@ -485,12 +346,8 @@ window.addEventListener('languagechange', () => {
     : failureText(roundLoadError);
   if (game.state === 'exploring') {
     displayedRemaining = undefined; tick();
-    if (game.state === 'exploring') renderMoves(movementError === undefined ? undefined : failureText(movementError));
+    if (game.state === 'exploring') renderMoves();
   }
-  if (mapWarning) mapError.textContent = t(mapWarning);
   if (game.state === 'result' || game.state === 'summary') showResult(false);
   renderScoreStatus();
 });
-
-
-

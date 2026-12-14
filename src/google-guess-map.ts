@@ -1,34 +1,17 @@
-import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
+import { googleRequestSignal, loadGoogleMaps, waitForGoogle } from './google-maps.ts';
 import type { Coordinates } from './boundary.ts';
 import type { RoundResult } from './game.ts';
 import { t } from './i18n.ts';
-import { initialMapZoom, mapCenter, type ChoosePoint, type GameMap } from './map-provider.ts';
-
-declare global {
-  interface Window { gm_authFailure?: () => void }
-}
-
-const authentication = new AbortController();
-let libraries: Promise<[google.maps.MapsLibrary, google.maps.CoreLibrary]> | undefined;
-
-function loadLibraries(key: string) {
-  if (!libraries) {
-    const previousAuthFailure = window.gm_authFailure;
-    window.gm_authFailure = () => {
-      authentication.abort(new Error('Google Maps authentication failed'));
-      previousAuthFailure?.();
-    };
-    setOptions({ key, v: 'quarterly', region: 'BG', authReferrerPolicy: 'origin' });
-    libraries = Promise.all([importLibrary('maps'), importLibrary('core')]);
-  }
-  return libraries;
-}
+const mapCenter: Coordinates = [25.3, 42.72];
+const initialMapZoom = 5.1;
+type ChoosePoint = (point: Coordinates) => boolean;
 
 function latLng([lng, lat]: Readonly<Coordinates>): google.maps.LatLngLiteral {
   return { lat, lng };
 }
 
-export class GoogleGuessMap implements GameMap {
+export class GoogleGuessMap {
+  private readonly tilesReady: Promise<void>;
   private readonly viewport = document.createElement('div');
   private readonly controls = document.createElement('div');
   private readonly zoomIn = document.createElement('button');
@@ -42,32 +25,15 @@ export class GoogleGuessMap implements GameMap {
   private pendingFit?: google.maps.MapsEventListener;
 
   static async create(container: HTMLElement, choose: ChoosePoint, key: string, lifetime: AbortSignal) {
-    const signal = AbortSignal.any([lifetime, authentication.signal, AbortSignal.timeout(8000)]);
+    const signal = googleRequestSignal(lifetime, 8000);
     signal.throwIfAborted();
-    let rejectOnAbort: (() => void) | undefined;
-    const aborted = new Promise<never>((_, reject) => {
-      rejectOnAbort = () => reject(signal.reason);
-      signal.addEventListener('abort', rejectOnAbort, { once: true });
-    });
-    let map: GoogleGuessMap | undefined;
-    try {
-      const [maps, core] = await Promise.race([loadLibraries(key), aborted]);
-      signal.throwIfAborted();
-      const activeMap = new GoogleGuessMap(container, choose, maps, core);
-      map = activeMap;
-      await Promise.race([
-        new Promise<void>(resolve => core.event.addListenerOnce(activeMap.map, 'tilesloaded', resolve)),
-        aborted,
-      ]);
-      signal.throwIfAborted();
-      return map;
-    } catch (error) {
-      map?.destroy();
-      container.replaceChildren();
-      throw error;
-    } finally {
-      if (rejectOnAbort) signal.removeEventListener('abort', rejectOnAbort);
-    }
+    const [maps, core] = await waitForGoogle(loadGoogleMaps(key), signal);
+    signal.throwIfAborted();
+    return new GoogleGuessMap(container, choose, maps, core);
+  }
+
+  waitUntilReady(lifetime: AbortSignal) {
+    return waitForGoogle(this.tilesReady, googleRequestSignal(lifetime, 8000));
   }
 
   private constructor(
@@ -91,6 +57,7 @@ export class GoogleGuessMap implements GameMap {
       streetViewControl: false, gestureHandling: 'greedy', keyboardShortcuts: false,
       tiltInteractionEnabled: false, headingInteractionEnabled: false,
     });
+    this.tilesReady = new Promise(resolve => core.event.addListenerOnce(this.map, 'tilesloaded', resolve));
     const signal = this.events.signal;
     this.zoomIn.type = this.zoomOut.type = 'button';
     this.zoomIn.textContent = '+';
