@@ -36,9 +36,18 @@
       </dialog>
     </section>
     <section id="stage" class="stage" data-label="Game round" aria-label="Game round" hidden>
-      <div class="hud" data-dynamic><p id="progress" hidden></p><output id="timer" hidden></output></div>
+      <div class="hud">
+        <button id="options" type="button" data-label="Game menu" data-icon="menu"></button>
+        <p id="progress" data-dynamic hidden></p><output id="timer" data-dynamic hidden></output>
+      </div>
+      <dialog id="game-menu" aria-labelledby="menu-title">
+        <div class="account-heading"><h2 id="menu-title">Game menu</h2><form method="dialog"><button>Close</button></form></div>
+        <p id="menu-warning">The timer keeps running.</p>
+        <div class="account-actions"><button id="game-language" type="button">Language / Език</button><button id="game-account" type="button">Account</button></div>
+        <button id="leave" type="button">Leave game</button>
+      </dialog>
       <div id="viewer" role="region" data-label="Street View panorama" aria-label="Street View panorama" hidden></div>
-      <div id="loading" class="loading" hidden><p data-dynamic id="load-status" role="status"></p><button id="retry" type="button" hidden>Retry round</button></div>
+      <div id="loading" class="loading" hidden><p data-dynamic id="load-status" role="status"></p><button id="retry" type="button" hidden>Retry round</button><button id="back" type="button" hidden>Main Menu</button></div>
       <div id="explore" class="explore" hidden>
         <p data-dynamic id="explore-status" role="status"></p>
       </div>
@@ -47,12 +56,14 @@
         <div class="result-content">
           <p data-dynamic id="result-label" class="eyebrow"></p>
           <h1 data-dynamic class="score-display" id="result-title" tabindex="-1"></h1>
+          <div class="score-track" aria-hidden="true"><div id="earned"></div></div>
           <p data-dynamic id="result-stats"></p>
           <p class="legend"><span class="guess-key">●</span> Your guess <span class="actual-key">●</span> Actual location</p>
           <ol data-dynamic id="round-scores" hidden></ol>
           <p data-dynamic id="score-status" role="status" hidden></p>
           <button id="retry-score" type="button" hidden>Retry saving</button>
           <button data-dynamic id="next" class="primary" type="button"></button>
+          <button id="main-menu" type="button">Main Menu</button>
         </div>
       </div>
       <div id="map-panel" class="map-panel" hidden>

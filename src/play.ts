@@ -55,7 +55,7 @@ let openingTap = false;
 const timer = byId('timer');
 function stopClock() { clock.stop(); clearInterval(ticking); ticking = undefined; displayedRemaining = undefined; timer.hidden = true; }
 function tick() {
-  if (!game || game.state !== 'exploring') return;
+  if (stage.hidden || !game || game.state !== 'exploring') return;
   if (clock.expired()) { submitGuess(true); return; }
   const remaining = clock.remaining();
   if (remaining === displayedRemaining) return;
@@ -113,8 +113,9 @@ toggle.onclick = () => {
 };
 
 function updateProgress() {
-  progress.textContent = (game.mode === 'classic' ? t('Classic') : t('No Move')) +
-    ' · ' + t('Round') + ' ' + game.round + '/' + ROUND_COUNT + ' · ' + points(game.totalPoints) + ' ' + t('pts');
+  const mode = game.mode === 'classic' ? t('Classic') : t('No Move');
+  progress.innerHTML = `<span>${mode}</span><b>${t('Round')} ${game.round}/${ROUND_COUNT}</b>
+    <strong>${points(game.totalPoints)} ${t('pts')}</strong>`;
 }
 
 function renderMoves() {
@@ -154,7 +155,7 @@ async function loadRound() {
   stage.classList.remove('revealed');
   byId('results').hidden = byId('explore').hidden = panel.hidden = true;
   byId('loading').hidden = false;
-  viewerContainer.hidden = retry.hidden = true;
+  viewerContainer.hidden = retry.hidden = byId('back').hidden = true;
   roundLoadError = undefined;
   roundLoadingMessage = 'Finding a Bulgarian Street View panorama…';
   loadStatus.textContent = t(roundLoadingMessage);
@@ -211,7 +212,7 @@ async function loadRound() {
     if (pageLifetime.signal.aborted) return;
     roundLoadError = error;
     loadStatus.textContent = failureText(error);
-    retry.hidden = false;
+    retry.hidden = byId('back').hidden = false;
     retry.focus();
   } finally {
     panel.inert = viewerContainer.inert = busy = false;
@@ -230,28 +231,45 @@ function showResult(focus = true) {
   scores.hidden = !summary;
   scores.replaceChildren();
   byId('result-label').textContent = summary ? t('GAME COMPLETE') : t('ROUND') + ' ' + game.round + ' · ' + t('RESULT');
-  byId('result-title').textContent = summary ? points(game.totalPoints) + ' / ' + points(MAX_GAME_SCORE) : points(result.points) + ' / ' + points(MAX_ROUND_SCORE);
+  const score = summary ? game.totalPoints : result.points;
+  const max = summary ? MAX_GAME_SCORE : MAX_ROUND_SCORE;
+  const title = byId('result-title');
+  title.innerHTML = `${points(score)} <small>/ ${points(max)}</small>`;
+  byId('results').classList.toggle('perfect', score === max);
+  const earned = byId('earned');
+  earned.style.width = 100 * score / max + '%';
+  if (focus && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    earned.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 540, easing: 'ease-out' });
+  }
   const seconds = Math.floor(game.durationMs / 1000);
-  byId('result-stats').textContent = summary
-    ? t('Average error:') + ' ' + (game.results.some(round => round.guess) ? distance(game.averageMeters) : '—') + ' · ' + t('Total error:') + ' ' + (game.results.some(round => round.guess) ? distance(game.totalMeters) : '—') +
+  byId('result-stats').innerHTML = summary
+    ? t('Average error:') + ' ' + (game.results.some(round => round.guess) ? distance(game.averageMeters) : '—') +
       ' · ' + t('Duration:') + ' ' + Math.floor(seconds / 60) + ' ' + t('min') + ' ' + seconds % 60 + ' ' + t('s')
-    : distance(result.meters) + ' · ' + t('Total:') + ' ' + points(game.totalPoints) + ' ' + t('pts');
+    : `<strong>${distance(result.meters)}</strong> · ${t('Total:')} ${points(game.totalPoints)} ${t('pts')}`;
   if (summary) {
+    const best = game.results.filter(round => round.meters !== null)
+      .sort((a, b) => b.points - a.points || a.meters! - b.meters!)[0];
     for (const [index, round] of game.results.entries()) {
       const row = document.createElement('li');
-      row.textContent = t('Round') + ' ' + (index + 1) + ': ' + points(round.points) + ' ' + t('pts') + ' · ' + distance(round.meters);
+      if (round === best) row.className = 'best';
+      row.innerHTML = `<span>${t('Round')} ${index + 1}${round === best ? '<small>' + t('Best round') + '</small>' : ''}</span>
+        <span>${distance(round.meters)}</span><b>${points(round.points)} ${t('pts')}</b>`;
       scores.append(row);
     }
   }
   next.textContent = summary ? t('Play Again') : game.round === ROUND_COUNT ? t('View Game Summary') : t('Next Round');
   map?.reveal(summary ? game.results : [result]);
   updateProgress();
-  if (focus) byId('result-title').focus();
+  if (focus) {
+    title.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
 }
 
 function submitGuess(expired = false) {
   if ((!expired && busy) || !game.submit(performance.now(), expired || clock.expired())) return;
   stopClock();
+  menu.close();
   showResult();
   if (game.results.at(-1)?.points === MAX_ROUND_SCORE) celebratePerfect();
   if (game.round === ROUND_COUNT) {
@@ -323,13 +341,32 @@ export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed'
   void loadRound();
 }
 
+const menu = byId<HTMLDialogElement>('game-menu');
+byId('options').onclick = () => {
+  byId('game-account').hidden = byId('open-account').hidden;
+  byId('menu-warning').hidden = DIFFICULTIES[difficulty] === null;
+  menu.showModal();
+};
+byId('game-language').onclick = () => byId('language').click();
+byId('game-account').onclick = () => {
+  menu.close();
+  byId('open-account').click();
+};
+function returnHome() {
+  if (busy) return;
+  menu.close();
+  stopClock(); stopCelebration();
+  viewer?.hide();
+  stage.hidden = progress.hidden = true;
+  byId('home').hidden = false;
+  byId('play').focus();
+}
+byId('main-menu').onclick = byId('leave').onclick = byId('back').onclick = returnHome;
 next.onclick = () => {
   if (busy) return;
   stopCelebration();
   if (game.state === 'summary') {
-    stage.hidden = progress.hidden = true;
-    byId('home').hidden = false;
-    byId('open-settings').focus();
+    startGame(game.mode, difficulty);
   } else {
     const phase = game.advance();
     if (phase === 'summary') showResult();

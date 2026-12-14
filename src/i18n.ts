@@ -88,6 +88,11 @@ Google Street View could not load this panorama. Check your connection and retry
 No more Bulgarian Street View panoramas were found. Try again.|Не бяха намерени други панорами от Street View в България. Опитай отново.
 The guessing map could not start. Check your connection and retry.|Картата не се зареди. Провери връзката си и опитай отново.
 GAME COMPLETE|ИГРАТА ЗАВЪРШИ
+Game menu|Меню на играта
+The timer keeps running.|Времето продължава да тече.
+Leave game|Прекрати играта
+Main Menu|Главно меню
+Best round|Най-добър рунд
 ROUND|РУНД
 RESULT|РЕЗУЛТАТ
 Round|Рунд

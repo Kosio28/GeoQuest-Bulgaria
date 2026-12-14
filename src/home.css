@@ -37,7 +37,8 @@ body[data-page=home] .site-footer { display:none; }
   #start { background:var(--color-canvas); padding:var(--space-5); border-radius:var(--radius-card); }
 }
 @media(max-width:600px) {
-  .home { background:linear-gradient(transparent 25%,var(--color-canvas)) top/100% 30dvh no-repeat,url('/rhodopes.webp') 78% top/auto 30dvh no-repeat,var(--color-canvas); padding:17dvh var(--page-gutter) var(--space-2); }
+  .home { --art-height:30dvh; position:relative; isolation:isolate; background:var(--color-canvas); padding:17dvh var(--page-gutter) var(--space-2); }
+  .home::before { content:""; position:absolute; inset:0 0 auto; z-index:-1; height:var(--art-height); background:linear-gradient(transparent 25%,var(--color-canvas)),url('/rhodopes.webp') 78% 35%/cover; }
   #start { padding:0; background:none; }
   #start h1 { font-size:12vw; }
   .match-info { gap:var(--space-2); font-size:var(--text-sm); margin-top:var(--space-2); }
@@ -57,7 +58,7 @@ body[data-page=home] .site-footer { display:none; }
 }
 
 @media(max-width:600px) and (max-height:740px) {
-  .home { padding-top:11dvh; background-size:100% 21dvh,auto 21dvh; }
+  .home { padding-top:11dvh; --art-height:21dvh; }
   #start fieldset { margin:var(--space-3) 0; }
   #start .modes label { padding:var(--space-2); }
   .modes strong { margin-top:0; }
