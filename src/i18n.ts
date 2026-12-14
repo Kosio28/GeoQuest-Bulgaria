@@ -80,10 +80,12 @@ No connected photos here. You can still look around and zoom.|Тук няма с
 Looking for nearby photos…|Търсене на близки снимки…
 Some map data could not load. Check your connection.|Част от картата не се зареди. Провери връзката.
 Finding a verified Bulgarian panorama…|Търсене на проверена панорама от България…
+Loading the guessing map…|Зареждане на картата…
+Google Maps could not load. Using OpenStreetMap.|Google Maps не се зареди. Използва се OpenStreetMap.
 Set VITE_MAPILLARY_ACCESS_TOKEN in .env.local and restart the server.|Настрой VITE_MAPILLARY_ACCESS_TOKEN в .env.local и рестартирай сървъра.
 Panoramas are unavailable in this version. Please contact the project team.|Панорамите не са достъпни в тази версия. Свържи се с екипа на проекта.
 No more verified panoramas are available.|Няма повече проверени панорами.
-The guessing map could not start. Check that WebGL is enabled and retry.|Картата не се зареди. Провери дали WebGL е включен и опитай отново.
+The guessing map could not start. Check your connection and retry.|Картата не се зареди. Провери връзката си и опитай отново.
 GAME COMPLETE|ИГРАТА ЗАВЪРШИ
 ROUND|РУНД
 RESULT|РЕЗУЛТАТ

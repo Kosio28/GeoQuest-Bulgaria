@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { Coordinates } from './boundary.ts';
 import type { RoundResult } from './game.ts';
+import { initialMapZoom, mapCenter } from './map-provider.ts';
 
 setWorkerUrl(workerUrl);
 const sourceId = 'geoquest-results';
@@ -36,7 +37,7 @@ export class GuessMap {
           },
         ],
       },
-      center: [25.3, 42.72], zoom: 5.4, minZoom: 2, maxZoom: 19,
+      center: mapCenter, zoom: initialMapZoom, minZoom: 2, maxZoom: 19,
       dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false,
       attributionControl: { compact: false },
     });
@@ -81,7 +82,7 @@ export class GuessMap {
     this.localize();
     this.updateLines();
     this.map.resize();
-    this.map.jumpTo({ center: [25.3, 42.72], zoom: 5.1 });
+    this.map.jumpTo({ center: mapCenter, zoom: initialMapZoom });
   }
 
   reveal(rounds: readonly RoundResult[]) {

@@ -5,7 +5,7 @@ import { saveCompletedScore } from './account-entry.ts';
 import { Game, MAX_GAME_SCORE, MAX_ROUND_SCORE, ROUND_COUNT, DIFFICULTIES, SCORING_VERSION, type Difficulty, type Mode } from './game.ts';
 import { RoundClock } from './round-clock.ts';
 import { celebratePerfect, stopCelebration } from './celebration.ts';
-import { GuessMap } from './guess-map.ts';
+import { createGameMap, type GameMap } from './map-provider.ts';
 import type { Location } from './locations.ts';
 import { GeographicPicker } from './location-picker.ts';
 import { loadLocationCatalog } from './catalog-loader.ts';
@@ -37,12 +37,14 @@ let game: Game;
 let gameId: string;
 let viewer: Viewer | undefined;
 let viewerObserver: ResizeObserver | undefined;
-let map: GuessMap | undefined;
+let map: GameMap | undefined;
+let mapStartup: AbortController | undefined;
 let historyStorage: Storage | undefined;
 try { historyStorage = localStorage; } catch { /* Optional persistence. */ }
 const picker = new GeographicPicker(historyStorage);
 let locationPool: Location[] | undefined;
-let mapFailed = false;
+let mapWarning: string | undefined;
+let roundLoadingMessage = 'Finding a verified Bulgarian panorama…';
 let movementError: unknown;
 let scoreResult: Awaited<ReturnType<typeof saveCompletedScore>> | 'saving' | undefined;
 let used: Set<string>;
@@ -85,7 +87,7 @@ function setExpanded(expanded: boolean) {
 function automaticExpansion() {
   const focused = document.activeElement;
   const controlFocused = focused instanceof HTMLElement && focused !== toggle && panel.contains(focused) &&
-    Boolean(focused.closest('button,input,select,.maplibregl-ctrl,.maplibregl-canvas'));
+    Boolean(focused.closest('button,input,select,#map'));
   setExpanded(expansionOverride ?? (pointerInside || interacting || controlFocused));
 }
 byId('map').addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { pointerInside = true; automaticExpansion(); } });
@@ -222,20 +224,27 @@ async function explore(id: string) {
   }
 }
 
-function prepareMap() {
+async function prepareMap() {
   if (map) return map;
+  const startup = new AbortController();
+  mapStartup = startup;
+  mapWarning = undefined;
   mapError.hidden = true;
-  map = new GuessMap(byId('map'), point => {
-    if (clock.expired()) { submitGuess(true); return false; }
-    if (busy || !game.placeGuess(point)) return false;
-    guessButton.disabled = false;
-    return true;
-  }, () => {
-    mapFailed = true;
-    mapError.textContent = t('Some map data could not load. Check your connection.');
-    mapError.hidden = false;
-  });
-  return map;
+  try {
+    map = await createGameMap(byId('map'), point => {
+      if (clock.expired()) { submitGuess(true); return false; }
+      if (busy || !game.placeGuess(point)) return false;
+      guessButton.disabled = false;
+      return true;
+    }, message => {
+      mapWarning = message;
+      mapError.textContent = t(message);
+      mapError.hidden = false;
+    }, startup.signal);
+    return map;
+  } finally {
+    if (mapStartup === startup) mapStartup = undefined;
+  }
 }
 
 async function loadRound() {
@@ -250,7 +259,8 @@ async function loadRound() {
   byId('loading').hidden = false;
   viewerContainer.hidden = retry.hidden = true;
   roundLoadError = movementError = undefined;
-  loadStatus.textContent = t('Finding a verified Bulgarian panorama…');
+  roundLoadingMessage = 'Finding a verified Bulgarian panorama…';
+  loadStatus.textContent = t(roundLoadingMessage);
   let lastError: unknown;
   const attempted = new Set<string>();
   try {
@@ -292,10 +302,17 @@ async function loadRound() {
       expansionOverride = undefined;
       pointerInside = interacting = false;
       setExpanded(false);
+      roundLoadingMessage = 'Loading the guessing map…';
+      loadStatus.textContent = t(roundLoadingMessage);
+      panel.inert = true;
       try {
-        prepareMap().reset();
+        (await prepareMap()).reset();
       } catch {
-        throw new PanoramaError('The guessing map could not start. Check that WebGL is enabled and retry.');
+        map?.destroy();
+        map = undefined;
+        throw new PanoramaError('The guessing map could not start. Check your connection and retry.');
+      } finally {
+        panel.inert = false;
       }
       game.openRound(image.geometry.coordinates);
       clock.start(DIFFICULTIES[difficulty]);
@@ -415,7 +432,7 @@ export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed'
   game = new Game(mode);
   picker.beginGame();
   locationPool = undefined;
-  mapFailed = false;
+  mapWarning = undefined;
   scoreResult = undefined;
   used = new Set();
   scoreStatus.hidden = retryScore.hidden = true;
@@ -447,6 +464,7 @@ function disposeRenderers() {
   viewerObserver = undefined;
   viewer?.remove();
   viewer = undefined;
+  mapStartup?.abort();
   map?.destroy();
   map = undefined;
   edgeStatuses.clear();
@@ -457,13 +475,13 @@ window.addEventListener('languagechange', () => {
   if (!game || stage.hidden) return;
   updateProgress(); setExpanded(panel.classList.contains('expanded'));
   if (game.state === 'loading') loadStatus.textContent = roundLoadError === undefined
-    ? t('Finding a verified Bulgarian panorama…')
+    ? t(roundLoadingMessage)
     : failureText(roundLoadError);
   if (game.state === 'exploring') {
     displayedRemaining = undefined; tick();
     if (game.state === 'exploring') renderMoves(movementError === undefined ? undefined : failureText(movementError));
   }
-  if (mapFailed) mapError.textContent = t('Some map data could not load. Check your connection.');
+  if (mapWarning) mapError.textContent = t(mapWarning);
   if (game.state === 'result' || game.state === 'summary') showResult(false);
   renderScoreStatus();
 });
