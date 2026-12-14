@@ -5,7 +5,7 @@ The homepage follows the user's second supplied screenshot (light background, gr
 ## Gameplay
 
 - Classic and No Move remain separate from Relaxed / Easy / Normal / Hard / Expert difficulty (unlimited / 120 / 60 / 30 / 15 seconds).
-- The clock starts after the initial Mapillary move resolves and the map is initialized. Absolute deadlines are checked on interval callbacks, focus, visibility changes, marker placement and submission. Loading is excluded. A late callback cannot grant extra time.
+- The clock starts after the initial Street View panorama resolves and the map is initialized. Absolute deadlines are checked on interval callbacks, focus, visibility changes, marker placement and submission. Loading is excluded. A late callback cannot grant extra time.
 - Timeout submits the last placed guess, or records zero with null guess/distance. The existing exponential distance curve and 5,000-per-round / 25,000-per-game limits are unchanged. Error aggregates include only rounds with guesses; missed rounds remain explicit in the summary.
 - Mouse entry expands the same map instance upwards/leftwards over 250 ms. Pointer interaction, control focus and pinning keep it open. ResizeObserver resizes the canvas throughout the transition. Touch opens on the first tap and places a marker on a subsequent tap.
 - A successful 5,000-point round submission triggers the 2.7-second celebration once. Result rendering, language switching, summary and refresh do not trigger it. Reduced motion uses a static counter with no particles. Continuing immediately dismisses it.
@@ -23,7 +23,7 @@ Automated: `npm test` passed 17 tests, including the original five gameplay test
 
 Rendered environment: http://127.0.0.1:5174/, installed Chrome through Playwright, because Browser plugin was not available. Desktop 1440 × 1000 and reference-native 2870 × 1541; mobile 390 × 844 with touch emulation. Page identity, meaningful content, absence of a framework overlay, and page runtime errors were checked. No application runtime errors were seen in the tested flows.
 
-Live Mapillary/OSM checks: hover/shrink, pin, center/zoom/marker preservation, selected-guess timeout, empty timeout, all five rounds, final summary and restart. Mobile first-tap expansion and second-tap placement, No Move, Relaxed, and translated results passed. Each difficulty's starting countdown was checked after deliberately delaying metadata loading; loading time was excluded. Perfect counter, particles, lifetime and reduced-motion behavior passed.
+Historical checks from before the Google Maps migration: hover/shrink, pin, center/zoom/marker preservation, selected-guess timeout, empty timeout, all five rounds, final summary and restart. Mobile first-tap expansion and second-tap placement, No Move, Relaxed, and translated results passed. Each difficulty's starting countdown was checked after deliberately delaying metadata loading; loading time was excluded. Perfect counter, particles, lifetime and reduced-motion behavior passed.
 
 Account verification used intercepted Supabase responses: registration confirmation, login, owner history, personal best, score RPC difficulty/mode payload, personal-best response and language switching. No real account was created and no test score was written to production. Actual production registration/email delivery, login credentials, and score persistence require an authenticated live check.
 
