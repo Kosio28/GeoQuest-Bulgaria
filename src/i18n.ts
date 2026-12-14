@@ -87,6 +87,7 @@ GAME COMPLETE|ИГРАТА ЗАВЪРШИ
 ROUND|РУНД
 RESULT|РЕЗУЛТАТ
 Round|Рунд
+Top three|Първите трима
 pts|т.
 away|разстояние
 Average error:|Средно отклонение:

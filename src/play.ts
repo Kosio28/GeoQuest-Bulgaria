@@ -2,6 +2,7 @@ import { t, lang } from './i18n.ts';
 import { isSupported, NavigationDirection, Viewer, type ViewerNavigationEdgeEvent } from 'mapillary-js';
 import 'mapillary-js/dist/mapillary.css';
 import { saveCompletedScore } from './account-entry.ts';
+import type { ScoreSaveResult } from './account.ts';
 import { Game, MAX_GAME_SCORE, MAX_ROUND_SCORE, ROUND_COUNT, DIFFICULTIES, SCORING_VERSION, type Difficulty, type Mode } from './game.ts';
 import { RoundClock } from './round-clock.ts';
 import { celebratePerfect, stopCelebration } from './celebration.ts';
@@ -49,6 +50,7 @@ let explorationVersion = 0;
 let currentId: string | undefined;
 let movingTo: string | undefined;
 let difficulty: Difficulty = 'relaxed';
+let lastSave: ScoreSaveResult | undefined;
 const clock = new RoundClock();
 let ticking: ReturnType<typeof setInterval> | undefined;
 let displayedRemaining: number | null | undefined;
@@ -310,7 +312,7 @@ async function loadRound() {
   }
 }
 
-function showResult() {
+function showResult(moveFocus = true) {
   const summary = game.state === 'summary';
   const result = game.results.at(-1)!;
   stage.classList.add('revealed');
@@ -337,7 +339,7 @@ function showResult() {
   next.textContent = summary ? t('Play Again') : game.round === ROUND_COUNT ? t('View Game Summary') : t('Next Round');
   map?.reveal(summary ? game.results : [result]);
   updateProgress();
-  byId('result-title').focus();
+  if (moveFocus) byId('result-title').focus();
 }
 
 function submitGuess(expired = false) {
@@ -363,12 +365,7 @@ function submitGuess(expired = false) {
 guessButton.onclick = () => submitGuess();
 retry.onclick = () => void loadRound();
 
-async function showSaveStatus(completed: Game, save: () => ReturnType<typeof saveCompletedScore>) {
-  retryScore.hidden = true;
-  scoreStatus.hidden = false;
-  scoreStatus.textContent = t('Saving your score…');
-  const result = await save();
-  if (game !== completed) return;
+function renderSaveStatus(result: ScoreSaveResult) {
   const messages = {
     saved: result.status === 'saved' && result.personalBest ? t('New personal best!') + ' ' + t('Score saved to your account.') : t('Score saved to your account.'),
     guest: t('Sign in before finishing your next game to save its score.'),
@@ -378,6 +375,17 @@ async function showSaveStatus(completed: Game, save: () => ReturnType<typeof sav
   };
   scoreStatus.textContent = messages[result.status];
   scoreStatus.hidden = result.status === 'unavailable';
+}
+
+async function showSaveStatus(completed: Game, save: () => ReturnType<typeof saveCompletedScore>) {
+  lastSave = undefined;
+  retryScore.hidden = true;
+  scoreStatus.hidden = false;
+  scoreStatus.textContent = t('Saving your score…');
+  const result = await save();
+  if (game !== completed) return;
+  lastSave = result;
+  renderSaveStatus(result);
   if (result.status === 'pending') {
     retryScore.hidden = false;
     retryScore.onclick = () => void showSaveStatus(completed, result.retry);
@@ -392,6 +400,7 @@ export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed'
   game = new Game(mode);
   picker.beginGame();
   used = new Set();
+  lastSave = undefined;
   scoreStatus.hidden = retryScore.hidden = true;
   retryScore.onclick = null;
   byId('home').hidden = byId('credits').hidden = true;
@@ -431,7 +440,11 @@ window.addEventListener('languagechange', () => {
   if (!game || stage.hidden) return;
   updateProgress(); setExpanded(panel.classList.contains('expanded'));
   if (game.state === 'exploring') { displayedRemaining = undefined; tick(); renderMoves(); }
-  if (game.state === 'result' || game.state === 'summary') showResult();
+  if (game.state === 'result' || game.state === 'summary') {
+    showResult(false);
+    if (lastSave) renderSaveStatus(lastSave);
+    else if (!scoreStatus.hidden) scoreStatus.textContent = t('Saving your score…');
+  }
 });
 
 
