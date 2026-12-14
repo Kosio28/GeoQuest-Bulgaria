@@ -53,8 +53,6 @@ function loadGame() {
 }
 document.querySelector<HTMLButtonElement>('#open-settings')!.onclick = () => {
   settings.showModal();
-  // Load only after play intent, while the player chooses mode and difficulty.
-  void loadGame().catch(() => {});
 };
 document.querySelector<HTMLButtonElement>('#close-settings')!.onclick = () => settings.close();
 
