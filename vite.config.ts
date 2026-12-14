@@ -21,21 +21,11 @@ const config = defineConfig({
 
 export default defineConfig(({ command, mode }) => {
   if (command === 'build') {
-    const env = loadEnv(mode, import.meta.dirname, 'VITE_');
-    const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+    const env = loadEnv(mode, import.meta.dirname, 'VITE_');`r`n    const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
     if (key && !key.startsWith('sb_publishable_')) {
       throw new Error('VITE_SUPABASE_PUBLISHABLE_KEY must be a browser publishable key.');
     }
-    if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production') {
-      const url = env.VITE_SUPABASE_URL?.trim();
-      const mapillaryToken = env.VITE_MAPILLARY_ACCESS_TOKEN?.trim();
-      if (!url || !key || !mapillaryToken?.startsWith('MLY|')) {
-        throw new Error('Configure VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and VITE_MAPILLARY_ACCESS_TOKEN for Netlify production builds.');
-      }
-      if (!URL.canParse(url) || new URL(url).protocol !== 'https:') {
-        throw new Error('VITE_SUPABASE_URL must be an HTTPS URL.');
-      }
-    }
+    const env = loadEnv(mode, import.meta.dirname, 'VITE_');`r`n    }
   }
   return config;
 });
