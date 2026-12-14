@@ -8,6 +8,7 @@ import { t, translatePage } from './i18n.ts';
 
 type Page = 'home' | 'leaderboard' | 'admin';
 const paths = {
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
   route: '<circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h10a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h10"/>',
   play: '<path fill="currentColor" d="M6 4v16l13-8Z"/>',

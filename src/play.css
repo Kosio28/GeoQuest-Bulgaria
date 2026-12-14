@@ -28,9 +28,14 @@ body:has(.stage:not([hidden])) .masthead { display:none; }
   background:var(--color-surface); box-shadow:var(--shadow-overlay);
   transition:width var(--duration-normal) var(--ease),height var(--duration-normal) var(--ease);
 }
-.stage:not(.revealed) .map-panel.expanded { width:min(64rem,72vw); height:min(43rem,78%); }
+.stage:not(.revealed) .map-panel.expanded {
+  width:min(var(--map-width,min(64rem,72vw)),100% - 2rem);
+  height:min(var(--map-height,min(43rem,78%)),100dvh - 8rem);
+}
 .map-toolbar { position:absolute; z-index:3; top:var(--space-3); left:var(--space-3); }
-#toggle-map { font-size:var(--text-xs); padding-inline:var(--space-2); }
+#toggle-map { cursor:nwse-resize; touch-action:none; user-select:none; font-size:var(--text-xs); padding-inline:var(--space-2); }
+#toggle-map::before { content:"↖"; font-size:var(--text-base); }
+.map-panel.resizing { transition:none; }
 #guess { font-size:var(--text-base); letter-spacing:.08em; }
 #map { position:relative; flex:1; min-height:0; overflow:hidden; border-radius:var(--radius-sm); background:var(--color-soft); }
 #map :is(.google-map-viewport,.gm-style):focus-visible { outline-offset:-3px; }
@@ -71,12 +76,13 @@ body:has(.stage:not([hidden])) .masthead { display:none; }
 @keyframes confetti { to { transform:translateY(220px) rotate(var(--rotation)); opacity:0; } }
 
 @media(max-width:760px) {
+  #toggle-map::before { display:none; }
   .hud { top:var(--space-2); left:var(--space-2); font-size:var(--text-xs); }
   #progress span { display:none; }
   #progress>* { padding-inline:var(--space-2); }
   #timer { padding:0 var(--space-2); font-size:1.125rem; }
   .stage:not(.revealed) .map-panel { width:min(14rem,64vw); height:clamp(12rem,28dvh,16rem); right:var(--space-2); }
-  .stage:not(.revealed) .map-panel.expanded { width:calc(100% - 1rem); height:min(36rem,100dvh - 8rem); }
+  .stage:not(.revealed) .map-panel.expanded { width:min(var(--map-width,100%),100% - 1rem); height:min(var(--map-height,36rem),100dvh - 8rem); }
   .stage.revealed { grid-template-columns:minmax(0,1fr); grid-template-rows:clamp(12rem,36dvh,22rem) auto; align-content:start; }
   .revealed .map-panel { position:relative; height:auto; grid-row:1; right:auto; }
   .results { padding:var(--space-4); }
@@ -88,7 +94,7 @@ body:has(.stage:not([hidden])) .masthead { display:none; }
 }
 @media(max-height:500px) and (orientation:landscape) {
   .stage:not(.revealed) .map-panel { width:14rem; height:min(12rem,100dvh - 7rem); }
-  .stage:not(.revealed) .map-panel.expanded { height:calc(100dvh - 8rem); width:min(72vw,100% - 1rem); }
+  .stage:not(.revealed) .map-panel.expanded { height:min(var(--map-height,100dvh),100dvh - 8rem); width:min(var(--map-width,72vw),100% - 1rem); }
   .hud { font-size:var(--text-xs); }
   #progress span { display:none; }
   .stage.revealed { grid-template-columns:48% 52%; grid-template-rows:auto; }

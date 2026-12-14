@@ -51,7 +51,7 @@ body[data-page=home] .site-footer { display:none; }
   #levels label { font-size:var(--text-xs); letter-spacing:-.03em; }
   #play { min-height:3.25rem; }
 }
-@media(max-width:365px) {
+@media(max-width:379px) {
   #start #levels { grid-template-columns:repeat(6,1fr); }
   #levels label { grid-column:span 2; padding:var(--space-1); }
   #levels label:nth-last-child(-n+2) { grid-column:span 3; }

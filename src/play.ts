@@ -68,6 +68,8 @@ function tick() {
 document.addEventListener('visibilitychange', tick);
 window.addEventListener('focus', tick);
 function setExpanded(expanded: boolean) {
+  toggle.title = t('Drag or use arrow keys to resize the map');
+  toggle.setAttribute('aria-description', toggle.title);
   if (panel.classList.contains('expanded') === expanded && toggle.textContent === (expanded ? t('Shrink map') : t('Expand map'))) return;
   panel.classList.toggle('expanded', expanded);
   toggle.setAttribute('aria-expanded', String(expanded));
@@ -107,7 +109,44 @@ window.addEventListener('pointerup', () => { interacting = false; automaticExpan
 window.addEventListener('pointercancel', () => { interacting = false; automaticExpansion(); });
 panel.addEventListener('focusin', automaticExpansion);
 panel.addEventListener('focusout', () => queueMicrotask(automaticExpansion));
-toggle.onclick = () => {
+// The corner control anchors the map at bottom right. A tap still toggles presets.
+let drag: { x: number; y: number; width: number; height: number } | undefined;
+let dragged = false;
+function resizeMap(width: number, height: number) {
+  expansionOverride = true;
+  setExpanded(true);
+  panel.style.setProperty('--map-width', Math.max(220, Math.min(innerWidth - 32, width)) + 'px');
+  panel.style.setProperty('--map-height', Math.max(196, Math.min(innerHeight - 128, height)) + 'px');
+}
+toggle.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  toggle.setPointerCapture(event.pointerId);
+  dragged = false;
+  drag = { x: event.clientX, y: event.clientY, width: panel.offsetWidth, height: panel.offsetHeight };
+};
+toggle.onpointermove = event => {
+  if (!drag || !toggle.hasPointerCapture(event.pointerId)) return;
+  const dx = drag.x - event.clientX, dy = drag.y - event.clientY;
+  if (!dragged && Math.hypot(dx, dy) < 6) return;
+  dragged = true;
+  panel.classList.add('resizing');
+  resizeMap(drag.width + dx, drag.height + dy);
+};
+toggle.onlostpointercapture = () => {
+  drag = undefined;
+  panel.classList.remove('resizing');
+};
+toggle.onkeydown = event => {
+  const dx = event.key === 'ArrowLeft' ? 32 : event.key === 'ArrowRight' ? -32 : 0;
+  const dy = event.key === 'ArrowUp' ? 32 : event.key === 'ArrowDown' ? -32 : 0;
+  if (!dx && !dy) return;
+  event.preventDefault();
+  resizeMap(panel.offsetWidth + dx, panel.offsetHeight + dy);
+};
+toggle.onclick = event => {
+  if (dragged && event.detail) return;
+  panel.style.removeProperty('--map-width');
+  panel.style.removeProperty('--map-height');
   expansionOverride = !panel.classList.contains('expanded');
   setExpanded(expansionOverride);
 };

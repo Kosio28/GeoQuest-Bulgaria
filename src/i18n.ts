@@ -63,6 +63,7 @@ GUESS|ПОТВЪРДИ
 Your guess|Твоят маркер
 Actual location|Истинско място
 Imagery:|Изображения:
+Drag or use arrow keys to resize the map|Влачи или използвай стрелките за промяна на размера на картата
 Expand map|Разгъни картата
 Shrink map|Свий картата
 Next photo|Следваща снимка
@@ -88,6 +89,7 @@ Google Street View could not load this panorama. Check your connection and retry
 No more Bulgarian Street View panoramas were found. Try again.|Не бяха намерени други панорами от Street View в България. Опитай отново.
 The guessing map could not start. Check your connection and retry.|Картата не се зареди. Провери връзката си и опитай отново.
 GAME COMPLETE|ИГРАТА ЗАВЪРШИ
+Global rankings|Световна класация
 Game menu|Меню на играта
 The timer keeps running.|Времето продължава да тече.
 Leave game|Прекрати играта
