@@ -82,7 +82,7 @@ function setExpanded(expanded: boolean) {
 
 function automaticExpansion() {
   const focused = document.activeElement;
-  const controlFocused = focused instanceof HTMLElement && panel.contains(focused) && Boolean(focused.closest('button,input,select,.maplibregl-ctrl'));
+  const controlFocused = focused instanceof HTMLElement && panel.contains(focused) && Boolean(focused.closest('button,input,select,.maplibregl-ctrl,.maplibregl-canvas'));
   setExpanded(touching || pointerInside || interacting || controlFocused);
 }
 panel.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { pointerInside = true; automaticExpansion(); } });
@@ -108,7 +108,7 @@ panel.addEventListener('focusin', automaticExpansion);
 panel.addEventListener('focusout', () => queueMicrotask(automaticExpansion));
 toggle.onclick = () => {
   touching = !panel.classList.contains('expanded');
-  if (!touching) { pointerInside = false; toggle.blur(); }
+  if (!touching) pointerInside = false;
   setExpanded(touching);
 };
 
