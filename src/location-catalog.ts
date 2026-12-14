@@ -8,7 +8,7 @@ export interface CatalogEntry {
   coordinates: Coordinates;
   sequence?: string;
   region: string;
-  environment: 'urban' | 'rural' | 'unknown';
+  environment: 'urban' | 'mountain' | 'rural' | 'unknown';
   verifiedAt: string;
   cameraType: 'spherical';
   verification: 'metadata';
@@ -52,7 +52,7 @@ export function validEntry(value: unknown): value is CatalogEntry {
   const e = value as CatalogEntry;
   return /^\d+$/.test(e.id) && Array.isArray(e.coordinates) && e.coordinates.length === 2 &&
     inBulgaria(e.coordinates) && e.cameraType === 'spherical' && e.verification === 'metadata' &&
-    ['urban','rural','unknown'].includes(e.environment) && e.region === regionOf(e.coordinates) &&
+    ['urban','mountain','rural','unknown'].includes(e.environment) && e.region === regionOf(e.coordinates) &&
     Number.isFinite(Date.parse(e.verifiedAt));
 }
 export function entryFromCapture(image: Capture): CatalogEntry | undefined {

@@ -176,3 +176,33 @@ calls with HTTP 404: exactly eight attempts occurred, the translated retry state
 appeared, no played history was recorded and no horizontal overflow occurred.
 This fixture verifies failure handling, not live provider availability. New
 account sign-in and all 471 image renders were not manually tested.
+
+## Geographic difficulty catalog
+
+The 14 December 2026 audit read 471 verified Supabase entries and matched them
+to the bundled catalog. The [classification evidence](../src/data/location-classifications.json)
+covers 69 existing starts:
+
+- **27 urban.** Within an existing city or town proximity window and inside a
+  mapped OpenStreetMap residential, commercial, retail, industrial or education
+  land-use polygon. Land-use polygons were read from OpenFreeMap vector tiles.
+- **42 mountain.** Outside the legacy urban pool, at least 800 m elevation and
+  at least 300 m of relief across the capture and four samples approximately 2 km
+  away. Elevation data came from Copernicus DEM GLO-90 through Open-Meteo. The
+  provider rate-limited the initial audit after 120 non-urban candidates, so
+  unclassified entries require further investigation before use.
+
+For every included start, Mapillary returned current spherical metadata, a
+position within 30 m of the catalog location, and a successful thumbnail image
+response. Gameplay also checks provider metadata and loads the viewer before
+opening the round. The evidence applies only when both the panorama ID and
+stored coordinates match. Old proximity labels alone do not qualify a start.
+
+After applying the geographic difficulty migration, maintainers can set
+`location_catalog.environment_override` in Supabase Table Editor to `urban`,
+`mountain` or `unknown` to exclude a start. Use SQL NULL to restore the
+evidence-based classification. Overrides are separate from routine catalog
+metadata publication. The existing browser catalog cache refreshes daily.
+
+Sources: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+[OpenFreeMap](https://openfreemap.org/), [Copernicus DEM via Open-Meteo](https://open-meteo.com/en/docs/elevation-api).

@@ -1,0 +1,596 @@
+{
+  "1000115384787409": {
+    "coordinates": [
+      22.5896975,
+      42.8797033
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1156,
+    "localReliefMeters": 518
+  },
+  "1000406131480101": {
+    "coordinates": [
+      23.8957139,
+      42.7812953
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1640,
+    "localReliefMeters": 509
+  },
+  "1001026130887707": {
+    "coordinates": [
+      23.289218,
+      42.5923102
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1830,
+    "localReliefMeters": 657
+  },
+  "1001263172964662": {
+    "coordinates": [
+      24.709266,
+      42.7179062
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1699,
+    "localReliefMeters": 414
+  },
+  "1022315368670145": {
+    "coordinates": [
+      25.6674702,
+      43.0969614
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1052559106247802": {
+    "coordinates": [
+      26.3202166,
+      42.6800425
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1000652498529187": {
+    "coordinates": [
+      23.0314577,
+      43.1862071
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1821,
+    "localReliefMeters": 592
+  },
+  "1001706518703665": {
+    "coordinates": [
+      23.4093076,
+      41.7223207
+    ],
+    "environment": "mountain",
+    "elevationMeters": 2279,
+    "localReliefMeters": 350
+  },
+  "1039334855857865": {
+    "coordinates": [
+      24.7466091,
+      42.1466906
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1148876103045845": {
+    "coordinates": [
+      22.6816444,
+      43.6251342
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1553446398885108": {
+    "coordinates": [
+      23.4924593,
+      43.2046956
+    ],
+    "environment": "mountain",
+    "elevationMeters": 856,
+    "localReliefMeters": 357
+  },
+  "2197352204090740": {
+    "coordinates": [
+      26.3641354,
+      42.7147637
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1035,
+    "localReliefMeters": 717
+  },
+  "1006054918235539": {
+    "coordinates": [
+      22.7117008,
+      42.2950465
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1072059044579195": {
+    "coordinates": [
+      25.3174987,
+      42.878976
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1057488345688852": {
+    "coordinates": [
+      24.7088915,
+      41.5754276
+    ],
+    "environment": "urban",
+    "landuse": "commercial"
+  },
+  "1001286461500518": {
+    "coordinates": [
+      23.6953298,
+      42.8362825
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1427,
+    "localReliefMeters": 768
+  },
+  "1014416600301822": {
+    "coordinates": [
+      23.3518711,
+      42.5884074
+    ],
+    "environment": "mountain",
+    "elevationMeters": 971,
+    "localReliefMeters": 464
+  },
+  "2217164878666973": {
+    "coordinates": [
+      27.9099039,
+      43.205144
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1242724857082016": {
+    "coordinates": [
+      24.6179961,
+      43.4047877
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1185428240122367": {
+    "coordinates": [
+      26.334249,
+      42.6924886
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1001590535416855": {
+    "coordinates": [
+      22.8099725,
+      43.4084293
+    ],
+    "environment": "mountain",
+    "elevationMeters": 828,
+    "localReliefMeters": 578
+  },
+  "1003869978201383": {
+    "coordinates": [
+      23.5795819,
+      42.1902009
+    ],
+    "environment": "mountain",
+    "elevationMeters": 2678,
+    "localReliefMeters": 1025
+  },
+  "1025531718743312": {
+    "coordinates": [
+      23.3140787,
+      42.613538
+    ],
+    "environment": "mountain",
+    "elevationMeters": 997,
+    "localReliefMeters": 715
+  },
+  "1449645229304539": {
+    "coordinates": [
+      25.9603977,
+      43.8502143
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1002181841465853": {
+    "coordinates": [
+      23.8516243,
+      42.8726915
+    ],
+    "environment": "mountain",
+    "elevationMeters": 931,
+    "localReliefMeters": 696
+  },
+  "1029095981855940": {
+    "coordinates": [
+      23.1645128,
+      42.6613889
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1163,
+    "localReliefMeters": 401
+  },
+  "1007216912249029": {
+    "coordinates": [
+      24.5444338,
+      42.7867005
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1594,
+    "localReliefMeters": 400
+  },
+  "529643886268852": {
+    "coordinates": [
+      27.926725,
+      43.1722208
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1539343796620625": {
+    "coordinates": [
+      24.7943581,
+      42.1376835
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1002213204688474": {
+    "coordinates": [
+      23.6617612,
+      42.8796288
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1059,
+    "localReliefMeters": 379
+  },
+  "1026572272792269": {
+    "coordinates": [
+      24.291994,
+      42.9444668
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1093,
+    "localReliefMeters": 489
+  },
+  "1005098051298888": {
+    "coordinates": [
+      24.1458913,
+      42.7661715
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1490,
+    "localReliefMeters": 659
+  },
+  "1007715934400019": {
+    "coordinates": [
+      24.2081822,
+      42.7631136
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1991,
+    "localReliefMeters": 819
+  },
+  "1016422260297584": {
+    "coordinates": [
+      23.0946768,
+      42.016639
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "783150080674234": {
+    "coordinates": [
+      25.6424965,
+      43.0811403
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1814526862653822": {
+    "coordinates": [
+      24.3181517,
+      42.1660267
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1005126980519630": {
+    "coordinates": [
+      23.4580019,
+      42.2184775
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1851,
+    "localReliefMeters": 855
+  },
+  "1045608564143757": {
+    "coordinates": [
+      23.245042,
+      42.6365377
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1315,
+    "localReliefMeters": 766
+  },
+  "1009416854689322": {
+    "coordinates": [
+      24.2585109,
+      42.7456018
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1137,
+    "localReliefMeters": 1051
+  },
+  "1022893196100822": {
+    "coordinates": [
+      23.259591,
+      42.6655812
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1025361878560896": {
+    "coordinates": [
+      23.48717,
+      41.8356942
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1004869944324779": {
+    "coordinates": [
+      23.2666545,
+      43.119629
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1265,
+    "localReliefMeters": 524
+  },
+  "1005514877833317": {
+    "coordinates": [
+      23.7687472,
+      42.1583806
+    ],
+    "environment": "mountain",
+    "elevationMeters": 2071,
+    "localReliefMeters": 612
+  },
+  "1088638159492309": {
+    "coordinates": [
+      23.2729625,
+      42.5634552
+    ],
+    "environment": "mountain",
+    "elevationMeters": 2172,
+    "localReliefMeters": 334
+  },
+  "1012398844568457": {
+    "coordinates": [
+      24.9447061,
+      42.7555165
+    ],
+    "environment": "mountain",
+    "elevationMeters": 940,
+    "localReliefMeters": 623
+  },
+  "1140789678155028": {
+    "coordinates": [
+      26.4194823,
+      42.8587246
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1074,
+    "localReliefMeters": 415
+  },
+  "545162604903508": {
+    "coordinates": [
+      25.6275853,
+      42.4266186
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1009436307992184": {
+    "coordinates": [
+      23.4262759,
+      43.0304669
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1257,
+    "localReliefMeters": 322
+  },
+  "1050278351259876": {
+    "coordinates": [
+      24.2997969,
+      42.8196532
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1157,
+    "localReliefMeters": 431
+  },
+  "1005869107353621": {
+    "coordinates": [
+      23.5916394,
+      42.246201
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1807,
+    "localReliefMeters": 675
+  },
+  "1016205731203867": {
+    "coordinates": [
+      24.6108894,
+      42.7779504
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1535,
+    "localReliefMeters": 569
+  },
+  "589013610779798": {
+    "coordinates": [
+      24.3132667,
+      42.1912767
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1010213470834762": {
+    "coordinates": [
+      23.7228629,
+      42.8155819
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1407,
+    "localReliefMeters": 361
+  },
+  "1006700430875533": {
+    "coordinates": [
+      24.181066,
+      42.5854772
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1153,
+    "localReliefMeters": 508
+  },
+  "1016699150142684": {
+    "coordinates": [
+      24.5825254,
+      41.8191707
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1465,
+    "localReliefMeters": 470
+  },
+  "1036453238270867": {
+    "coordinates": [
+      23.0890383,
+      41.9937748
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "895166666082723": {
+    "coordinates": [
+      24.7291914,
+      42.1384612
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1015475680779772": {
+    "coordinates": [
+      23.3871238,
+      43.0403626
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1163,
+    "localReliefMeters": 493
+  },
+  "1021755426005327": {
+    "coordinates": [
+      24.2139915,
+      42.7904355
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1216,
+    "localReliefMeters": 551
+  },
+  "1021643145966270": {
+    "coordinates": [
+      23.293256,
+      43.0123317
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1236,
+    "localReliefMeters": 658
+  },
+  "1007516244058284": {
+    "coordinates": [
+      23.9627514,
+      42.7533421
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1560,
+    "localReliefMeters": 364
+  },
+  "1022278552940234": {
+    "coordinates": [
+      24.3480923,
+      42.5666226
+    ],
+    "environment": "mountain",
+    "elevationMeters": 961,
+    "localReliefMeters": 504
+  },
+  "1027389288660357": {
+    "coordinates": [
+      24.5946027,
+      41.6074648
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1952,
+    "localReliefMeters": 490
+  },
+  "1055483816375244": {
+    "coordinates": [
+      22.6748197,
+      42.2711008
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1023315982902393": {
+    "coordinates": [
+      22.82701,
+      42.8434705
+    ],
+    "environment": "mountain",
+    "elevationMeters": 1132,
+    "localReliefMeters": 349
+  },
+  "1066810771594803": {
+    "coordinates": [
+      23.1059088,
+      42.0040962
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "1079113367238533": {
+    "coordinates": [
+      22.7002307,
+      42.2760963
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "2323747271325437": {
+    "coordinates": [
+      23.2547762,
+      42.7266137
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  },
+  "720097880309776": {
+    "coordinates": [
+      23.2694173,
+      41.5518344
+    ],
+    "environment": "urban",
+    "landuse": "residential"
+  }
+}
