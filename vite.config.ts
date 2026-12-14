@@ -21,11 +21,15 @@ const config = defineConfig({
 
 export default defineConfig(({ command, mode }) => {
   if (command === 'build') {
-    const env = loadEnv(mode, import.meta.dirname, 'VITE_');`r`n    const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+    const env = loadEnv(mode, import.meta.dirname, 'VITE_');
+    const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
     if (key && !key.startsWith('sb_publishable_')) {
       throw new Error('VITE_SUPABASE_PUBLISHABLE_KEY must be a browser publishable key.');
     }
-    const env = loadEnv(mode, import.meta.dirname, 'VITE_');`r`n    }
+    if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' &&
+        (!env.VITE_SUPABASE_URL?.trim() || !key)) {
+      throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the Netlify production build environment.');
+    }
   }
   return config;
 });
