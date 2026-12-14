@@ -67,6 +67,8 @@ export async function connectAccount() {
     const display = byId('personal-best');
     display.hidden = !user;
     display.textContent = best === undefined ? t('Could not load personal best') : best === null ? t('No completed games yet') : t('Personal best') + ' · ' + points.format(best) + ' / 25 000';
+    byId('account-best').hidden = !user;
+    byId('account-best').textContent = display.textContent;
   }
   async function loadBest(owner: string) {
     const { data, error } = await client.from('game_scores').select('total_points').eq('user_id', owner).or('scoring_version.eq.distance-v1,scoring_version.is.null').order('total_points', { ascending: false }).limit(1);
@@ -118,7 +120,7 @@ export async function connectAccount() {
         const seconds = Math.floor(score.duration_ms / 1000);
         detail.textContent = (score.mode === 'classic' ? t('Classic') : t('No Move')) + ' · ' +
           Math.floor(seconds / 60) + ' ' + t('min') + ' ' + seconds % 60 + ' ' + t('s') + ' · ' + date.format(new Date(score.completed_at));
-        row.append(total, detail);
+        row.append(detail, total);
         scores.append(row);
       }
       offset += page.length;

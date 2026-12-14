@@ -110,15 +110,15 @@ export class GoogleGuessMap {
       const label = rounds.length > 1 ? String(index + 1) : '';
       const same = round.meters !== null && round.meters < 1;
       if (round.guess) {
-        this.pin(round.guess, 'guess', label, same ? -9 : 0);
+        this.pin(round.guess, 'guess', label, same ? -13 : 0);
         bounds.extend(latLng(round.guess));
         this.overlays.push(new this.maps.Polyline({
           map: this.map, path: [latLng(round.guess), latLng(round.actual)],
           clickable: false, strokeOpacity: 0,
-          icons: [{ icon: { path: 'M 0,-1 0,1', strokeColor: this.lineColor, strokeOpacity: 1, scale: 3 }, repeat: '10px' }],
+          icons: [{ icon: { path: 'M 0,-1 0,1', strokeColor: this.lineColor, strokeWeight: 4, strokeOpacity: 1, scale: 4 }, repeat: '13px' }],
         }));
       }
-      this.pin(round.actual, 'actual', label, same ? 9 : 0);
+      this.pin(round.actual, 'actual', label, same ? 13 : 0);
       bounds.extend(latLng(round.actual));
     }
     this.localize();
