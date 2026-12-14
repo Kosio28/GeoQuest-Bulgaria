@@ -39,6 +39,7 @@ let viewer: Viewer | undefined;
 let viewerObserver: ResizeObserver | undefined;
 let map: GameMap | undefined;
 let mapStartup: AbortController | undefined;
+let mapPromise: Promise<GameMap> | undefined;
 let historyStorage: Storage | undefined;
 try { historyStorage = localStorage; } catch { /* Optional persistence. */ }
 const picker = new GeographicPicker(historyStorage);
@@ -224,14 +225,14 @@ async function explore(id: string) {
   }
 }
 
-async function prepareMap() {
+function prepareMap() {
   if (map) return map;
+  if (mapPromise) return mapPromise;
   const startup = new AbortController();
   mapStartup = startup;
   mapWarning = undefined;
   mapError.hidden = true;
-  try {
-    map = await createGameMap(byId('map'), point => {
+  const pending = createGameMap(byId('map'), point => {
       if (clock.expired()) { submitGuess(true); return false; }
       if (busy || !game.placeGuess(point)) return false;
       guessButton.disabled = false;
@@ -241,10 +242,14 @@ async function prepareMap() {
       mapError.textContent = t(message);
       mapError.hidden = false;
     }, startup.signal);
-    return map;
-  } finally {
+  mapPromise = pending.then(created => {
+    map = created;
+    return created;
+  }).finally(() => {
+    if (mapPromise === pending || mapStartup === startup) mapPromise = undefined;
     if (mapStartup === startup) mapStartup = undefined;
-  }
+  });
+  return mapPromise;
 }
 
 async function loadRound() {
@@ -465,6 +470,7 @@ function disposeRenderers() {
   viewer?.remove();
   viewer = undefined;
   mapStartup?.abort();
+  mapPromise = undefined;
   map?.destroy();
   map = undefined;
   edgeStatuses.clear();
