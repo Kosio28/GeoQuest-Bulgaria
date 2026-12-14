@@ -89,6 +89,58 @@ test('leaderboard SQL, submissions and access controls in isolated Postgres', as
       await db.query("select set_config('request.jwt.claim.sub','',false)");
       await assert.rejects(db.query('select public.submit_game_score($1,\'classic\',1,1,null)',[uuid(600)]),/Sign in required/);
     });
+    await t.test('profile save creates and updates only the current display name', async () => {
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uuid(25)]);
+      await db.exec('set role authenticated');
+      try {
+        await db.query('select public.save_public_username($1)',['  Нов играч  ']);
+        assert.deepEqual((await db.query('select id,username from public.profiles')).rows,
+          [{ id: uuid(25), username: 'Нов играч' }]);
+        await db.query('select public.save_public_username($1)',['Updated Name']);
+        await assert.rejects(db.query('select public.save_public_username($1)',['!']),{code:'23514'});
+        assert.deepEqual((await db.query('select username from public.profiles')).rows,[{username:'Updated Name'}]);
+      } finally { await db.exec('reset role'); }
+    });
+    await t.test('moderation guards admin writes, hides all rankings and preserves history', async () => {
+      await db.query('insert into geoquest_private.catalog_admins values ($1)',[uuid(1)]);
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uuid(25)]);
+      const setHidden = (hidden: boolean) => db.query('select public.admin_set_leaderboard_hidden($1,$2)',[uuid(25),hidden]);
+      const list = async (search: string,hidden: boolean | null) => (await db.query<{data:{ matches:number; visible:number; hidden:number; rows:Array<Record<string,unknown>> }}>
+        ('select public.admin_leaderboard($1,$2,0) as data',[search,hidden])).rows[0].data;
+      await db.exec('set role authenticated');
+      try {
+        await assert.rejects(list('',null),{code:'42501'});
+        await assert.rejects(setHidden(true),{code:'42501'});
+      } finally { await db.exec('reset role'); }
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uuid(1)]);
+      await db.exec('set role authenticated');
+      try {
+        assert.equal((await list('updated',null)).matches,1);
+        assert.equal((await list('%',null)).matches,0);
+        await setHidden(true);
+        await setHidden(true);
+        const hidden = await list('updated',true);
+        assert.equal(hidden.visible,25);
+        assert.equal(hidden.hidden,1);
+        assert.deepEqual(Object.keys(hidden.rows[0]).sort(),['hidden','player_id','score','username']);
+        assert.equal((await board()).total,25);
+        assert.equal((await board('classic')).total,25);
+      } finally { await db.exec('reset role'); }
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uuid(25)]);
+      await db.exec('set role authenticated');
+      try {
+        const history = await board();
+        assert.equal(history.personal,null);
+        assert.equal(history.completed_games,1);
+        assert.equal(history.best,22500);
+      } finally { await db.exec('reset role'); }
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uuid(1)]);
+      await db.exec('set role authenticated');
+      try {
+        await setHidden(false);
+        assert.equal((await board()).total,26);
+      } finally { await db.exec('reset role'); }
+    });
     await t.test('anonymous auth accounts remain ineligible',async()=>{
       await db.query('insert into auth.users(id,is_anonymous) values($1,true)',[uuid(27)]);
       await db.query("insert into public.game_scores(user_id,id,mode,total_points,duration_ms,completed_at) values($1,$2,'classic',25000,1,now())",[uuid(27),uuid(700)]);

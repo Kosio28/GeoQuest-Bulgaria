@@ -2,15 +2,13 @@ import { t, lang } from './i18n.ts';
 import { isSupported, NavigationDirection, Viewer, type ViewerNavigationEdgeEvent } from 'mapillary-js';
 import 'mapillary-js/dist/mapillary.css';
 import { saveCompletedScore } from './account-entry.ts';
-import type { ScoreSaveResult } from './account.ts';
 import { Game, MAX_GAME_SCORE, MAX_ROUND_SCORE, ROUND_COUNT, DIFFICULTIES, SCORING_VERSION, type Difficulty, type Mode } from './game.ts';
 import { RoundClock } from './round-clock.ts';
 import { celebratePerfect, stopCelebration } from './celebration.ts';
 import { GuessMap } from './guess-map.ts';
 import type { Location } from './locations.ts';
 import { GeographicPicker } from './location-picker.ts';
-import { loadLocationCatalog, bundledCatalog } from './catalog-loader.ts';
-import { asLocation } from './location-catalog.ts';
+import { loadLocationCatalog } from './catalog-loader.ts';
 import { describeError, MapillaryApiError } from './mapillary-api.ts';
 import { moveToCapture, PanoramaError, verifyCapture, viewerComponents } from './panorama.ts';
 
@@ -32,7 +30,8 @@ const scoreStatus = byId('score-status');
 const retryScore = byId<HTMLButtonElement>('retry-score');
 const points = (value: number) => new Intl.NumberFormat(lang()).format(value);
 const distance = (meters: number | null) => meters === null ? t('No guess placed') : meters < 1000 ? points(Math.round(meters)) + ' ' + t('m') : new Intl.NumberFormat(lang(), { maximumFractionDigits: 2 }).format(meters / 1000) + ' ' + t('km');
-const failureText = (error: unknown) => error instanceof PanoramaError ? error.message : describeError(error);
+const failureText = (error: unknown) => error instanceof PanoramaError ? t(error.message) : describeError(error);
+let roundLoadError: unknown;
 
 let game: Game;
 let gameId: string;
@@ -42,20 +41,21 @@ let map: GuessMap | undefined;
 let historyStorage: Storage | undefined;
 try { historyStorage = localStorage; } catch { /* Optional persistence. */ }
 const picker = new GeographicPicker(historyStorage);
-let locationPool: Location[] = bundledCatalog.map(asLocation);
-const catalogReady = loadLocationCatalog().then(pool => { locationPool = pool; });
+let locationPool: Location[] | undefined;
+let mapFailed = false;
+let movementError: unknown;
+let scoreResult: Awaited<ReturnType<typeof saveCompletedScore>> | 'saving' | undefined;
 let used: Set<string>;
 let busy = false;
 let explorationVersion = 0;
 let currentId: string | undefined;
 let movingTo: string | undefined;
 let difficulty: Difficulty = 'relaxed';
-let lastSave: ScoreSaveResult | undefined;
 const clock = new RoundClock();
 let ticking: ReturnType<typeof setInterval> | undefined;
 let displayedRemaining: number | null | undefined;
 let pointerInside = false;
-let touching = false;
+let expansionOverride: boolean | undefined;
 let interacting = false;
 let openingTap = false;
 const timer = byId('timer');
@@ -84,16 +84,23 @@ function setExpanded(expanded: boolean) {
 
 function automaticExpansion() {
   const focused = document.activeElement;
-  const controlFocused = focused instanceof HTMLElement && panel.contains(focused) && Boolean(focused.closest('button,input,select,.maplibregl-ctrl,.maplibregl-canvas'));
-  setExpanded(touching || pointerInside || interacting || controlFocused);
+  const controlFocused = focused instanceof HTMLElement && focused !== toggle && panel.contains(focused) &&
+    Boolean(focused.closest('button,input,select,.maplibregl-ctrl,.maplibregl-canvas'));
+  setExpanded(expansionOverride ?? (pointerInside || interacting || controlFocused));
 }
-panel.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { pointerInside = true; automaticExpansion(); } });
-panel.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') { pointerInside = false; automaticExpansion(); } });
+byId('map').addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { pointerInside = true; automaticExpansion(); } });
+panel.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'mouse') return;
+  pointerInside = false;
+  if (expansionOverride === false) expansionOverride = undefined;
+  automaticExpansion();
+});
 panel.addEventListener('pointerdown', event => {
   openingTap = false;
+  if (event.target instanceof Element && event.target.closest('button,a')) return;
   interacting = true;
   if (event.pointerType !== 'mouse' && !panel.classList.contains('expanded') && !stage.classList.contains('revealed')) {
-    touching = true;
+    expansionOverride = true;
     openingTap = true;
     setExpanded(true);
     // First tap opens the map; it must not also place a blind guess.
@@ -109,9 +116,8 @@ window.addEventListener('pointercancel', () => { interacting = false; automaticE
 panel.addEventListener('focusin', automaticExpansion);
 panel.addEventListener('focusout', () => queueMicrotask(automaticExpansion));
 toggle.onclick = () => {
-  touching = !panel.classList.contains('expanded');
-  if (!touching) pointerInside = false;
-  setExpanded(touching);
+  expansionOverride = !panel.classList.contains('expanded');
+  setExpanded(expansionOverride);
 };
 
 function updateProgress() {
@@ -195,8 +201,8 @@ async function explore(id: string) {
   const version = ++explorationVersion;
   busy = true;
   guessButton.disabled = true;
+  movementError = undefined;
   renderMoves();
-  let message: string | undefined;
   try {
     const image = await verifyCapture(token, id, true);
     if (version !== explorationVersion) return;
@@ -206,13 +212,13 @@ async function explore(id: string) {
     currentId = id;
     credit(image.creator?.username);
   } catch (error) {
-    message = failureText(error);
+    if (version === explorationVersion) movementError = error;
   } finally {
     if (version !== explorationVersion) return;
     movingTo = undefined;
     busy = false;
     guessButton.disabled = game.state !== 'exploring' || !game.hasGuess;
-    if (game.state === 'exploring') renderMoves(message);
+    if (game.state === 'exploring') renderMoves(movementError === undefined ? undefined : failureText(movementError));
   }
 }
 
@@ -225,6 +231,7 @@ function prepareMap() {
     guessButton.disabled = false;
     return true;
   }, () => {
+    mapFailed = true;
     mapError.textContent = t('Some map data could not load. Check your connection.');
     mapError.hidden = false;
   });
@@ -242,18 +249,19 @@ async function loadRound() {
   byId('results').hidden = byId('explore').hidden = byId('credits').hidden = panel.hidden = true;
   byId('loading').hidden = false;
   viewerContainer.hidden = retry.hidden = true;
+  roundLoadError = movementError = undefined;
   loadStatus.textContent = t('Finding a verified Bulgarian panorama…');
   let lastError: unknown;
   const attempted = new Set<string>();
   try {
-    if (!token) throw new PanoramaError(t('Set VITE_MAPILLARY_ACCESS_TOKEN in .env.local and restart the server.'));
-    await catalogReady;
+    if (!token) throw new PanoramaError('Panoramas are unavailable in this version. Please contact the project team.');
+    locationPool ??= await loadLocationCatalog();
     // Keep used starts out of the pool, and skip unavailable captures within this attempt.
     while (true) {
       // A provider outage must not turn one round into hundreds of API requests.
-      if (attempted.size >= 8) throw lastError ?? new PanoramaError(t('No more verified panoramas are available.'));
+      if (attempted.size >= 8) throw lastError ?? new PanoramaError('No more verified panoramas are available.');
       const location = picker.next(locationPool, new Set([...used, ...attempted]));
-      if (!location) throw lastError ?? new PanoramaError(t('No more verified panoramas are available.'));
+      if (!location) throw lastError ?? new PanoramaError('No more verified panoramas are available.');
       const id = location.image.id;
       attempted.add(id);
       let image;
@@ -281,12 +289,13 @@ async function loadRound() {
       panel.hidden = false;
       toggle.hidden = guessButton.hidden = false;
       guessButton.disabled = true;
-      touching = pointerInside = interacting = false;
+      expansionOverride = undefined;
+      pointerInside = interacting = false;
       setExpanded(false);
       try {
         prepareMap().reset();
       } catch {
-        throw new PanoramaError(t('The guessing map could not start. Check that WebGL is enabled and retry.'));
+        throw new PanoramaError('The guessing map could not start. Check that WebGL is enabled and retry.');
       }
       game.openRound(image.geometry.coordinates);
       clock.start(DIFFICULTIES[difficulty]);
@@ -302,6 +311,7 @@ async function loadRound() {
     }
   } catch (error) {
     viewerContainer.hidden = panel.hidden = true;
+    roundLoadError = error;
     loadStatus.textContent = failureText(error);
     retry.hidden = false;
     retry.focus();
@@ -312,7 +322,7 @@ async function loadRound() {
   }
 }
 
-function showResult(moveFocus = true) {
+function showResult(focus = true) {
   const summary = game.state === 'summary';
   const result = game.results.at(-1)!;
   stage.classList.add('revealed');
@@ -339,7 +349,7 @@ function showResult(moveFocus = true) {
   next.textContent = summary ? t('Play Again') : game.round === ROUND_COUNT ? t('View Game Summary') : t('Next Round');
   map?.reveal(summary ? game.results : [result]);
   updateProgress();
-  if (moveFocus) byId('result-title').focus();
+  if (focus) byId('result-title').focus();
 }
 
 function submitGuess(expired = false) {
@@ -363,9 +373,30 @@ function submitGuess(expired = false) {
   }
 }
 guessButton.onclick = () => submitGuess();
-retry.onclick = () => void loadRound();
+retry.onclick = () => { locationPool = undefined; void loadRound(); };
 
-function renderSaveStatus(result: ScoreSaveResult) {
+async function showSaveStatus(completed: Game, save: () => ReturnType<typeof saveCompletedScore>) {
+  retryScore.hidden = true;
+  scoreResult = 'saving';
+  renderScoreStatus();
+  const result = await save();
+  if (game !== completed) return;
+  scoreResult = result;
+  renderScoreStatus();
+  if (result.status === 'pending') {
+    retryScore.hidden = false;
+    retryScore.onclick = () => void showSaveStatus(completed, result.retry);
+  }
+}
+
+function renderScoreStatus() {
+  const result = scoreResult;
+  scoreStatus.hidden = !result || (result !== 'saving' && result.status === 'unavailable');
+  if (!result) return;
+  if (result === 'saving') {
+    scoreStatus.textContent = t('Saving your score…');
+    return;
+  }
   const messages = {
     saved: result.status === 'saved' && result.personalBest ? t('New personal best!') + ' ' + t('Score saved to your account.') : t('Score saved to your account.'),
     guest: t('Sign in before finishing your next game to save its score.'),
@@ -374,22 +405,6 @@ function renderSaveStatus(result: ScoreSaveResult) {
     pending: t('Score is waiting to sync. Retry when you’re connected.'),
   };
   scoreStatus.textContent = messages[result.status];
-  scoreStatus.hidden = result.status === 'unavailable';
-}
-
-async function showSaveStatus(completed: Game, save: () => ReturnType<typeof saveCompletedScore>) {
-  lastSave = undefined;
-  retryScore.hidden = true;
-  scoreStatus.hidden = false;
-  scoreStatus.textContent = t('Saving your score…');
-  const result = await save();
-  if (game !== completed) return;
-  lastSave = result;
-  renderSaveStatus(result);
-  if (result.status === 'pending') {
-    retryScore.hidden = false;
-    retryScore.onclick = () => void showSaveStatus(completed, result.retry);
-  }
 }
 
 export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed') {
@@ -399,8 +414,10 @@ export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed'
   difficulty = selectedDifficulty in DIFFICULTIES ? selectedDifficulty : 'relaxed';
   game = new Game(mode);
   picker.beginGame();
+  locationPool = undefined;
+  mapFailed = false;
+  scoreResult = undefined;
   used = new Set();
-  lastSave = undefined;
   scoreStatus.hidden = retryScore.hidden = true;
   retryScore.onclick = null;
   byId('home').hidden = byId('credits').hidden = true;
@@ -439,12 +456,16 @@ window.addEventListener('pagehide', event => { if (!event.persisted) disposeRend
 window.addEventListener('languagechange', () => {
   if (!game || stage.hidden) return;
   updateProgress(); setExpanded(panel.classList.contains('expanded'));
-  if (game.state === 'exploring') { displayedRemaining = undefined; tick(); renderMoves(); }
-  if (game.state === 'result' || game.state === 'summary') {
-    showResult(false);
-    if (lastSave) renderSaveStatus(lastSave);
-    else if (!scoreStatus.hidden) scoreStatus.textContent = t('Saving your score…');
+  if (game.state === 'loading') loadStatus.textContent = roundLoadError === undefined
+    ? t('Finding a verified Bulgarian panorama…')
+    : failureText(roundLoadError);
+  if (game.state === 'exploring') {
+    displayedRemaining = undefined; tick();
+    if (game.state === 'exploring') renderMoves(movementError === undefined ? undefined : failureText(movementError));
   }
+  if (mapFailed) mapError.textContent = t('Some map data could not load. Check your connection.');
+  if (game.state === 'result' || game.state === 'summary') showResult(false);
+  renderScoreStatus();
 });
 
 

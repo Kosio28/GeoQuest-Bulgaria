@@ -81,6 +81,7 @@ Looking for nearby photos…|Търсене на близки снимки…
 Some map data could not load. Check your connection.|Част от картата не се зареди. Провери връзката.
 Finding a verified Bulgarian panorama…|Търсене на проверена панорама от България…
 Set VITE_MAPILLARY_ACCESS_TOKEN in .env.local and restart the server.|Настрой VITE_MAPILLARY_ACCESS_TOKEN в .env.local и рестартирай сървъра.
+Panoramas are unavailable in this version. Please contact the project team.|Панорамите не са достъпни в тази версия. Свържи се с екипа на проекта.
 No more verified panoramas are available.|Няма повече проверени панорами.
 The guessing map could not start. Check that WebGL is enabled and retry.|Картата не се зареди. Провери дали WebGL е включен и опитай отново.
 GAME COMPLETE|ИГРАТА ЗАВЪРШИ
@@ -121,6 +122,12 @@ Mapillary could not complete the request. Check the connection and try again.|Ma
 The Mapillary request timed out. Try again.|Заявката към Mapillary изтече. Опитай отново.
 Mapillary access was denied. Check the client token.|Достъпът до Mapillary е отказан. Провери клиентския токен.
 Mapillary is temporarily unavailable. Try again.|Mapillary временно не е достъпен. Опитай отново.
+Loading public username…|Зареждане на публичното име…
+Could not load username. Reopen your account to retry.|Името не се зареди. Отвори профила отново.
+Use 3–30 letters, numbers, spaces, hyphens or underscores.|Използвай 3–30 букви, цифри, интервали, тирета или долни черти.
+Public username saved.|Публичното име е запазено.
+Could not save username.|Името не се запази.
+Registration failed. Check your details or try again later.|Регистрацията е неуспешна. Провери данните си или опитай по-късно.
 Sign-in failed. Check your details or try again later.|Влизането е неуспешно. Провери данните си или опитай по-късно.
 Map data: Natural Earth · Public domain|Картографски данни: Natural Earth · Обществено достояние
 Five rounds|Пет рунда

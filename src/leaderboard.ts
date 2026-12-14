@@ -1,14 +1,13 @@
 import { initializeShell } from './ui.ts';
 import './leaderboard.css';
-import { createClient } from '@supabase/supabase-js';
-import { AUTH_STORAGE_KEY, supabaseUrl, supabaseKey } from './account-entry.ts';
+import { getSupabaseClient } from './supabase-client.ts';
 import { initializeLanguage, lang as language } from './i18n.ts';
 const text = (en: string, bg: string) => language() === 'bg' ? bg : en;
 
 interface Entry { rank: number; player_id: string; username: string | null; avatar_url: string | null; score: number; mode: string; difficulty: string | null; achieved_at: string; verification: string }
 interface Board { rows: Entry[]; podium: Entry[]; total: number; personal: Entry | null; best: number | null; completed_games: number }
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const client = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey, { auth: { storageKey: AUTH_STORAGE_KEY } }) : undefined;
+const client = getSupabaseClient();
 let offset = 0, request = 0;
 let currentUser: string | undefined;
 let currentBoard: Board | undefined;
@@ -81,7 +80,7 @@ async function load() {
   el<HTMLButtonElement>('previous').disabled = el<HTMLButtonElement>('more').disabled = true;
   try {
     if (!client) throw new Error('Configuration unavailable');
-    const {data,error} = await client.rpc('get_leaderboard',{p_mode:el<HTMLSelectElement>('mode').value || null,p_verified:el<HTMLSelectElement>('verification').value === 'verified',p_offset:offset,p_difficulty:el<HTMLSelectElement>('difficulty').value || null}).abortSignal(controller.signal);
+    const {data,error} = await client.rpc('get_leaderboard',{p_mode:el<HTMLSelectElement>('mode').value || null,p_verified:false,p_offset:offset,p_difficulty:el<HTMLSelectElement>('difficulty').value || null}).abortSignal(controller.signal);
     if(version !== request) return;
     if(error) throw error;
     currentBoard = data as Board;
@@ -93,7 +92,7 @@ async function load() {
 }
 initializeShell('leaderboard');
 initializeLanguage();
-el('difficulty').onchange = el('mode').onchange = el('verification').onchange = () => { offset=0; void load(); };
+el('difficulty').onchange = el('mode').onchange = () => { offset=0; void load(); };
 el('more').onclick = () => { offset+=20; void load(); };
 el('previous').onclick = () => { offset=Math.max(0,offset-20); void load(); };
 el('board-retry').onclick = () => void load();
@@ -106,7 +105,7 @@ window.addEventListener('pageshow', event => { if(event.persisted) void load(); 
 async function initialize() {
   if(client) {
     await client.auth.getSession().then(({data})=>{currentUser=data.session?.user.is_anonymous ? undefined : data.session?.user.id;});
-    client.auth.onAuthStateChange((_event,session)=>{const next=session?.user.is_anonymous ? undefined : session?.user.id; if(next!==currentUser) {currentUser=next;void load();}});
+    client.auth.onAuthStateChange((_event,session)=>{const next=session?.user.is_anonymous ? undefined : session?.user.id; if(next!==currentUser) {currentUser=next;setTimeout(() => void load(), 0);}});
   }
   void load();
 }

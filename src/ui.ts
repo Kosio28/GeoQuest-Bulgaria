@@ -4,7 +4,7 @@ import { initializeAccount } from './account-entry.ts';
 import { accountMarkup } from './account-markup.ts';
 import { t, translatePage } from './i18n.ts';
 
-type Page = 'home' | 'leaderboard' | 'lab';
+type Page = 'home' | 'leaderboard' | 'lab' | 'admin';
 const paths = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -24,6 +24,7 @@ export function initializeShell(page: Page) {
     <nav class="header-actions" aria-label="GeoQuest">
       <a href="./" ${page === 'home' ? 'aria-current="page"' : ''} data-en="Play" data-bg="Играй">Play</a>
       <a href="./leaderboard.html" ${page === 'leaderboard' ? 'aria-current="page"' : ''} data-en="Leaderboard" data-bg="Класация">Leaderboard</a>
+      ${page === 'admin' ? '<a href="./admin.html" aria-current="page" data-en="Admin" data-bg="Администратор">Admin</a>' : ''}
       ${page === 'home' ? '<p id="progress" data-dynamic hidden></p><output id="timer" data-dynamic hidden></output>' : ''}
       <button data-dynamic id="open-account" type="button" hidden>Account</button>
       <button id="language" type="button" aria-label="Language / Език">EN</button>
@@ -53,7 +54,10 @@ export function initializeShell(page: Page) {
     dialog.classList.add('modal');
     dialog.addEventListener('click', event => {
       const rect = dialog.getBoundingClientRect();
-      if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+      if (event.target !== dialog) return;
+      const outside = event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom;
+      if (outside && dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
     });
   }
   // Measure wrapped mobile navigation instead of assuming a fixed header height.
