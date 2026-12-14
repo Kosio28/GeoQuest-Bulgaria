@@ -23,6 +23,8 @@ body:has(.stage:not([hidden])) .site-footer { display:none; }
 .map-toolbar:has(button[hidden]) { display:none; }
 #map { position:relative; flex:1; min-height:0; overflow:hidden; border-radius:var(--radius-sm); background:var(--color-soft); color-scheme:light; }
 #map a { color:var(--color-primary); }
+#map :is(.maplibregl-canvas,.maplibregl-ctrl button):focus-visible { outline-offset:-3px; }
+#map .maplibregl-ctrl-group button { min-width:44px; min-height:44px; }
 #map .maplibregl-ctrl-attrib { font-size:10px; line-height:1.35; }
 #map-error { margin:0; font-size:var(--text-xs); color:var(--color-error); }
 .pin { display:grid; place-items:center; width:23px; height:23px; border:2px solid var(--color-surface); border-radius:50%; box-shadow:var(--shadow-sm); color:var(--color-surface); font-size:var(--text-xs); font-weight:var(--weight-bold); pointer-events:none; }

@@ -1,5 +1,5 @@
 import { t } from './i18n.ts';
-import { LngLatBounds, Map, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import { LngLatBounds, Map, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type LngLat } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { Coordinates } from './boundary.ts';
@@ -42,21 +42,34 @@ export class GuessMap {
     });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new NavigationControl({ showCompass: false }));
+    const canvas = this.map.getCanvas();
     this.localize = () => {
+      canvas.setAttribute('aria-label', t('Location map'));
+      if (!this.rounds.length) canvas.setAttribute('aria-description', t('Use arrow keys to move the map. Press Enter to place your guess at the center.'));
       for (const [selector, label] of [['.maplibregl-ctrl-zoom-in', 'Zoom in'], ['.maplibregl-ctrl-zoom-out', 'Zoom out']] as const) {
         const button = container.querySelector<HTMLButtonElement>(selector);
         button?.setAttribute('title', t(label)); button?.setAttribute('aria-label', t(label));
       }
-      container.querySelector('.pin.guess')?.setAttribute('aria-label', t('Your guess'));
+      const guess = container.querySelector<HTMLElement>('.pin.guess');
+      if (guess && !this.rounds.length) {
+        guess.title = t('Your guess');
+        guess.setAttribute('aria-label', guess.title);
+      }
     };
     this.localize(); window.addEventListener('languagechange', this.localize);
     this.map.on('error', reportError);
     this.map.on('load', () => this.updateLines());
-    this.map.on('click', ({ lngLat }) => {
+    const place = (lngLat: LngLat) => {
       const point: Coordinates = [lngLat.wrap().lng, lngLat.lat];
       if (!choose(point)) return;
       this.clearMarkers();
       this.pin(point, 'guess', t('Your guess'));
+    };
+    this.map.on('click', ({ lngLat }) => place(lngLat));
+    canvas.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.repeat || this.rounds.length) return;
+      event.preventDefault();
+      place(this.map.getCenter());
     });
     this.observer = new ResizeObserver(() => this.map.resize());
     this.observer.observe(container);
@@ -65,6 +78,7 @@ export class GuessMap {
   reset() {
     this.clearMarkers();
     this.rounds = [];
+    this.localize();
     this.updateLines();
     this.map.resize();
     this.map.jumpTo({ center: [25.3, 42.72], zoom: 5.1 });
@@ -73,6 +87,7 @@ export class GuessMap {
   reveal(rounds: readonly RoundResult[]) {
     this.clearMarkers();
     this.rounds = rounds;
+    this.map.getCanvas().removeAttribute('aria-description');
     this.updateLines();
     const bounds = new LngLatBounds();
     for (const [index, round] of rounds.entries()) {

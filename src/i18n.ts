@@ -126,6 +126,7 @@ Five rounds|Пет рунда
 25,000 points|25 000 точки
 Real panoramas|Истински панорами
 Location map|Карта за предположения
+Use arrow keys to move the map. Press Enter to place your guess at the center.|Използвай стрелките, за да преместиш картата, и натисни Enter, за да поставиш маркер в центъра.
 Game round|Игрален рунд
 Explore connected images|Разгледай свързаните снимки
 Zoom in|Приближи
