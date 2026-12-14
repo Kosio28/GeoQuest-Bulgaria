@@ -4,7 +4,7 @@ import { initializeAccount } from './account-entry.ts';
 import { accountMarkup } from './account-markup.ts';
 import { t, translatePage } from './i18n.ts';
 
-type Page = 'home' | 'leaderboard' | 'lab' | 'admin';
+type Page = 'home' | 'leaderboard' | 'admin';
 const paths = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { distanceMeters, scoreDistance, Game, MAX_GAME_SCORE, ROUND_COUNT } from '../src/game.ts';
-import { starterLocations } from '../src/locations.ts';
+import { locationSeeds } from '../src/locations.ts';
 
 test('Haversine handles local, city-to-city and antimeridian distances', () => {
   assert.equal(distanceMeters([23.32, 42.7], [23.32, 42.7]), 0);
@@ -69,6 +69,8 @@ test('No Move blocks image navigation while allowing a fresh game and scoring', 
   assert.equal(game.totalPoints, result.points);
 });
 
-test('the curated pool can supply five distinct starts', () => {
-  assert.ok(new Set(starterLocations.map(location => location.image.id)).size >= ROUND_COUNT);
+test('the Bulgarian location seed pool can supply five geographically distinct starts', () => {
+  assert.ok(locationSeeds.length >= ROUND_COUNT);
+  assert.equal(new Set(locationSeeds.map(location => location.id)).size, locationSeeds.length);
+  assert.ok(locationSeeds.every(location => location.point.every(Number.isFinite)));
 });

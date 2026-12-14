@@ -1,27 +1,34 @@
 import { supabaseKey, supabaseUrl } from './account-entry.ts';
-import bundled from './data/location-catalog.json' with { type: 'json' };
-import { asLocation, distinctEntries, validEntry, type CatalogEntry } from './location-catalog.ts';
+import { distinctEntries, validEntry } from './location-catalog.ts';
+import { locationSeeds, toLocationSeed, type LocationSeed } from './locations.ts';
 
-export const bundledCatalog = distinctEntries(bundled as CatalogEntry[]);
-const CACHE_KEY='geoquest-catalog-v1';
-// Refresh once per game. Keep last-known data available during service outages.
-export async function loadLocationCatalog() {
-  let entries=bundledCatalog;
-  let cached: {at:number;entries:CatalogEntry[]} | undefined;
-  try { cached=JSON.parse(localStorage.getItem(CACHE_KEY)??'null'); } catch { /* Optional cache. */ }
-  if(cached && Array.isArray(cached.entries)) entries=distinctEntries(cached.entries.filter(validEntry));
-  if (!supabaseUrl || !supabaseKey?.startsWith('sb_publishable_')) return bundledCatalog.map(asLocation);
+const CACHE_KEY = 'geoquest-google-location-catalog-v1';
+
+function cachedSeeds(): LocationSeed[] {
   try {
-    const response=await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/location_catalog?select=metadata&verification_status=eq.verified&order=panorama_id&limit=1000`,
-      {headers:{apikey:supabaseKey},cache:'no-store',signal:AbortSignal.timeout(4000)});
-    if(response.ok) {
-      const rows=await response.json();
-      if(Array.isArray(rows)) {
-        // A successful catalog response is authoritative, including an intentionally empty catalog.
-        entries=distinctEntries(rows.map(row=>row.metadata).filter(validEntry));
-        try {localStorage.setItem(CACHE_KEY,JSON.stringify({at:Date.now(),entries}));} catch { /* Optional cache. */ }
+    const cached: unknown = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
+    if (Array.isArray(cached)) return cached.filter(validEntry).map(toLocationSeed);
+  } catch { /* Optional cache. */ }
+  return locationSeeds;
+}
+
+/** Verified catalog entries are hints. Street View still resolves the starting image. */
+export async function loadLocationCatalog(): Promise<LocationSeed[]> {
+  if (!supabaseUrl || !supabaseKey?.startsWith('sb_publishable_')) return locationSeeds;
+  try {
+    const endpoint = supabaseUrl.replace(/\/$/, '') + '/rest/v1/location_catalog';
+    const query = 'select=metadata&verification_status=eq.verified&order=panorama_id&limit=1000';
+    const response = await fetch(endpoint + '?' + query, {
+      headers: { apikey: supabaseKey }, cache: 'no-store', signal: AbortSignal.timeout(4000),
+    });
+    if (response.ok) {
+      const rows: unknown = await response.json();
+      if (Array.isArray(rows)) {
+        const entries = distinctEntries(rows.map(row => row?.metadata));
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(entries)); } catch { /* Optional cache. */ }
+        return entries.map(toLocationSeed);
       }
     }
-  } catch { /* The bundled catalog keeps gameplay available if Supabase is unreachable. */ }
-  return entries.map(asLocation);
+  } catch { /* Cached or bundled seeds keep gameplay available during outages. */ }
+  return cachedSeeds();
 }

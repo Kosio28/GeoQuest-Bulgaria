@@ -11,11 +11,11 @@ The review starts from GitHub main at `f9ee22e2e18a9a4b2b72fe0642f6186c520f0d93`
 
 ## Configuration for a real staging project
 
-Use a Vite build configured with an application-scoped Mapillary client token, a Supabase project URL, and a Supabase publishable key. Configure exact Supabase Auth redirects for the staging site. Keep privileged credentials in the provider dashboards or an operator-only environment. See `.env.example` for names.
+Use a Vite build configured with a restricted Google Maps JavaScript API browser key, a Supabase project URL, and a Supabase publishable key. Configure exact Supabase Auth redirects for the staging site. Keep privileged credentials in the provider dashboards or an operator-only environment. See `.env.example` for names.
 
 Apply the migrations in timestamp order to an isolated staging project. The schema assumes Supabase Auth already exists. An operator grants the staging admin role by inserting that account's UUID into `geoquest_private.catalog_admins`. Use two separate ordinary demo accounts to verify isolation. Seed verified catalog entries through the existing provider checks and maintenance workflow. Draft changes made through the panel go live in the playable server catalog only after trusted provider verification. On connection failure the game can use a cached or bundled catalog. Existing rounds retain their starting location.
 
-After making a build with staging credentials, check confirmation email delivery, positive and negative sign-in, user isolation, admin role grant and revocation, real Mapillary imagery and navigation, save and reload, and language switching in a fresh browser profile. Use the existing review package's recording outline once these checks pass. Credentials for the teacher belong in a separate private handoff.
+After making a build with staging credentials, check confirmation email delivery, positive and negative sign-in, user isolation, admin role grant and revocation, real Google Street View imagery and navigation, save and reload, and language switching in a fresh browser profile. Use the existing review package's recording outline once these checks pass. Credentials for the teacher belong in a separate private handoff.
 
 ## Verification
 

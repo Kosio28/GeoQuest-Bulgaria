@@ -9,12 +9,6 @@ const config = defineConfig({
         admin: resolve(import.meta.dirname, 'admin.html'),
         leaderboard: resolve(import.meta.dirname, 'leaderboard.html'),
       },
-      output: {
-        manualChunks(id) {
-          if (id.includes('/node_modules/mapillary-js/')) return 'mapillary';
-          if (id.includes('/node_modules/maplibre-gl/')) return 'maplibre';
-        },
-      },
     },
   },
 });
@@ -26,9 +20,14 @@ export default defineConfig(({ command, mode }) => {
     if (key && !key.startsWith('sb_publishable_')) {
       throw new Error('VITE_SUPABASE_PUBLISHABLE_KEY must be a browser publishable key.');
     }
-    if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production' &&
-        (!env.VITE_SUPABASE_URL?.trim() || !key)) {
-      throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the Netlify production build environment.');
+    if (process.env.NETLIFY === 'true' && process.env.CONTEXT === 'production') {
+      if (!env.VITE_SUPABASE_URL?.trim() || !key) {
+        throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in the Netlify production build environment.');
+      }
+      const mapsKey = env.VITE_GOOGLE_MAPS_API_KEY?.trim();
+      if (!mapsKey || mapsKey === 'your_restricted_browser_key_here') {
+        throw new Error('Set VITE_GOOGLE_MAPS_API_KEY in the Netlify production build environment.');
+      }
     }
   }
   return config;

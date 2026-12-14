@@ -14,7 +14,7 @@ GeoQuest Bulgaria е училищен проект на **Константин �
 ## Технологии
 
 - **HTML, CSS и JavaScript** за интерфейса и играта.
-- **Leaflet** за интерактивната карта и маркерите.
+- **Google Maps JavaScript API** за интерактивната карта и Street View панорамите.
 - **Supabase** за профилите, съхранението на резултатите и правата за достъп.
 
 ## Етап 1
@@ -25,9 +25,9 @@ GeoQuest Bulgaria е училищен проект на **Константин �
 
 ## Play the prototype
 
-The home page now runs a five-round game. Choose **Classic** to follow connected imagery, or **No Move** to stay on the starting panorama. Both modes let you look around and zoom without a time limit. Expand the guessing map, click to place or move your pin, and select **GUESS**. Each round is worth up to 5,000 points; the game summary shows your score, distances, and elapsed time.
+The home page now runs a five-round game. Choose **Classic** to follow connected imagery, or **No Move** to stay on the starting panorama. Both modes let you look around and zoom. Choose Relaxed for an untimed game. Expand the guessing map, click to place or move your pin, and select **GUESS**. Each round is worth up to 5,000 points; the game summary shows your score, distances, and elapsed time.
 
-The game uses MapLibre GL JS and the [OpenStreetMap Standard tile service](https://operations.osmfoundation.org/policies/tiles/) for interactive, on-demand map browsing. Keep the attribution visible. The curated Mapillary pool is selected without repeats within a game, and starting captures are checked against Mapillary and the Bulgarian boundary before a round starts.
+The game uses Google Street View in **Classic** and **No Move**. Classic enables Street View's native navigation arrows; No Move keeps the starting panorama fixed while allowing the player to look around and zoom. Google Maps powers both the guessing map and the result view. Bulgarian coordinate hints are checked against Street View when selected, and the returned panorama position is checked against the Bulgaria boundary. One Street View panorama and one guessing map are reused through the five rounds and subsequent games in the same page.
 
 Run **npm test** for distance, scoring, and round progression checks.
 
@@ -43,27 +43,17 @@ To enable accounts in a checkout or deployment:
 
 ## Setup and development tools
 
-The TypeScript prototype uses MapillaryJS and Vite. Use Node.js 22.12 or later.
+The TypeScript prototype uses Vite. Use Node.js 22.12 or later.
 
-1. Sign in to the [Mapillary developer dashboard](https://www.mapillary.com/dashboard/developers), choose **Register application**, and enable the **READ** scope for public imagery. Copy the application's **Access Token**. Vite makes this client token available to the browser. Keep the client secret and any user access token out of the project.
-2. In the project root, beside `package.json`, create or edit `.env.local` and save this line with your actual client access token:
+1. For local development, create or edit `.env.local` beside `package.json` and set `VITE_GOOGLE_MAPS_API_KEY` to a browser key restricted to your local website referrer and the **Maps JavaScript API**. Restart Vite after changing it. The key is included in browser code, so keep its website and API restrictions enabled. This app uses the Maps JavaScript API for both the interactive map and Street View.
+2. Keep [the example configuration](.env.example) free of credentials. Run `git check-ignore -v .env.local` to verify the ignore rule and `git ls-files -- .env.local` to confirm the file is untracked.
+3. Run `npm ci` and then `npm run dev`. Open the local URL printed by Vite and select **Play**.
 
-   ```dotenv
-   VITE_MAPILLARY_ACCESS_TOKEN=your_client_access_token_here
-   ```
+### Google Maps setup
 
-   Keep [the example configuration](.env.example) free of credentials. Run `git check-ignore -v .env.local` to verify the ignore rule and `git ls-files -- .env.local` to confirm the file is untracked. The second command should print nothing.
-3. Run `npm ci` and then `npm run dev`. Restart Vite if it was running when you saved the token. Open the local URL printed by Vite and select **Play**. For local Mapillary debugging, open `/lab.html` directly; this development tool is not included in production builds.
+1. Netlify production already has `VITE_GOOGLE_MAPS_API_KEY`; the production website referrer and Maps JavaScript API restrictions and quotas are configured in Google Cloud. Do not add a second key.
+2. The Maps JavaScript API bills map loads and dynamic Street View panorama instances separately. GeoQuest shares one map and one panorama instance through the rounds; navigation inside the panorama does not instantiate a new viewer. [Street View rendering](https://developers.google.com/maps/documentation/javascript/streetview) · [usage and billing](https://developers.google.com/maps/faq#how-are-map-loads-counted-on-google-maps-platform)
 
-To verify navigation with a known capture, enter `881801330329324` under **Mapillary image ID** and select **Load ID**. The lab should identify the Sofia capture as spherical. Under **Navigation connections**, choose **Next · 558486230070761** if it appears and confirm that the displayed image ID changes.
+Run `npm test` and `npm run build` to check the project. Google imagery requires network access and a valid restricted Maps JavaScript API key.
 
-Drag the panorama to turn or look up and down. Scroll or use the zoom buttons. Use the connection buttons to navigate and the fullscreen button to expand the viewer. If the browser declines native fullscreen, the viewer fills the browser viewport.
-
-Run `npm run build` for type checking and a production build. Run `npm run coverage` for a fresh terminal sample with the same token. Interactive imagery needs network access and WebGL.
-
-See the [Bulgaria coverage report](docs/MAPILLARY_COVERAGE.md) for results, scope, and data sources.
-
-Gameplay now uses a shared, geographically filtered catalog of 471 metadata-verified
-360° starts, with a persistent shuffled queue and recent-location avoidance. See
-[location diversity, discovery and validation](docs/LOCATION_DIVERSITY.md) for the
-cause of the original repetition, coverage limits and maintenance commands.
+See [Google Street View location selection and limits](docs/GOOGLE_STREET_VIEW.md) for the lookup and reuse details.

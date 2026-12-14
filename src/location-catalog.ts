@@ -1,7 +1,5 @@
 import { inBulgaria, type Coordinates } from './boundary.ts';
 import { distanceMeters } from './game.ts';
-import type { Capture } from './mapillary-api.ts';
-import type { Location } from './locations.ts';
 
 export interface CatalogEntry {
   id: string;
@@ -54,15 +52,4 @@ export function validEntry(value: unknown): value is CatalogEntry {
     inBulgaria(e.coordinates) && e.cameraType === 'spherical' && e.verification === 'metadata' &&
     ['urban','rural','unknown'].includes(e.environment) && e.region === regionOf(e.coordinates) &&
     Number.isFinite(Date.parse(e.verifiedAt));
-}
-export function entryFromCapture(image: Capture): CatalogEntry | undefined {
-  if (image.camera_type !== 'spherical' || !image.geometry || !inBulgaria(image.geometry.coordinates)) return;
-  const coordinates = image.geometry.coordinates;
-  return { id: image.id, coordinates, sequence: image.sequence, region: regionOf(coordinates),
-    environment: environmentOf(coordinates), cameraType: 'spherical', verification: 'metadata', verifiedAt: new Date().toISOString() };
-}
-export function asLocation(entry: CatalogEntry): Location {
-  return { site: { name: entry.region, region: entry.region, kind: entry.environment, center: entry.coordinates },
-    image: { id: entry.id, camera_type: 'spherical', geometry: { type: 'Point', coordinates: entry.coordinates }, sequence: entry.sequence },
-    sequenceHint: Boolean(entry.sequence) };
 }
