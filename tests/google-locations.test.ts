@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GeographicPicker, LOCATION_HISTORY_KEY } from '../src/location-picker.ts';
-import { locationSeeds, resolvedLocation } from '../src/locations.ts';
+import { locationSeeds, mergePublishedLocations, resolvedLocation } from '../src/locations.ts';
 import { distanceMeters } from '../src/game.ts';
 
 function storage() {
@@ -81,4 +81,22 @@ test('provider migration keeps recent geography and starts a fresh coordinate-ba
   assert.deepEqual(history.queue, [recent.id]);
   assert.deepEqual(history.cycle, [distant.id]);
   assert.equal(history.recent.length, 1);
+});
+
+test('published editorial seeds supplement the bundled pool and invalid rows are ignored', () => {
+  const bundled = locationSeeds[0];
+  const [longitude, latitude] = bundled.point;
+  const pool = mergePublishedLocations([
+    null,
+    { longitude: 4, latitude: 42, environment: 'urban' },
+    { longitude: 23.31, latitude: 42.7, environment: 'invalid' },
+    { longitude, latitude, environment: 'unknown' },
+    { longitude: 23.31, latitude: 42.7, environment: 'urban' },
+  ]);
+  assert.equal(pool.length, locationSeeds.length + 1);
+  assert.equal(pool.find(seed => seed.id === bundled.id)?.environment, 'unknown');
+  assert.deepEqual(pool.find(seed => seed.id === '23.31000,42.70000'), {
+    id: '23.31000,42.70000', point: [23.31, 42.7], region: 'Southwest', environment: 'urban',
+  });
+  assert.equal(mergePublishedLocations([]), locationSeeds);
 });

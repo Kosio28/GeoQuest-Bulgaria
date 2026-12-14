@@ -142,7 +142,7 @@ export function initializeLeaderboardAdmin(client: SupabaseClient) {
       if (revision !== accessRevision) return;
       if (error) throw error;
       dialog.close();
-      showToast(hidden ? tr('Player restored.', 'Играчът е върнат.') : tr('Player hidden.', 'Играчът е скрит.'));
+      showToast(() => hidden ? tr('Player restored.', 'Играчът е върнат.') : tr('Player hidden.', 'Играчът е скрит.'));
       void load();
     } catch {
       if (revision === accessRevision) saveError = true;

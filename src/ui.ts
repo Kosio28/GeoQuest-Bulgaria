@@ -22,6 +22,21 @@ export function icon(name: keyof typeof paths) {
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 }
 
+const sitePolicyMarkup = `
+  <dialog id="terms-and-privacy" class="modal" aria-labelledby="site-policy-title">
+    <div class="account-heading">
+      <h2 id="site-policy-title" data-en="Terms and privacy" data-bg="Условия и поверителност">Terms and privacy</h2>
+      <form method="dialog"><button data-en="Close" data-bg="Затвори">Close</button></form>
+    </div>
+    <h3 data-en="Terms of use" data-bg="Условия за ползване">Terms of use</h3>
+    <p data-en="GeoQuest Bulgaria is an educational geography game. Maps and Street View in the game are provided by Google Maps. Your use of these features is subject to Google's terms." data-bg="GeoQuest Bulgaria е образователна игра по география. Картите и Street View в играта се предоставят от Google Maps. За ползването им важат условията на Google.">GeoQuest Bulgaria is an educational geography game. Maps and Street View in the game are provided by Google Maps. Your use of these features is subject to Google's terms.</p>
+    <p><a href="https://maps.google.com/help/terms_maps.html" data-en="Google Maps and Google Earth Additional Terms of Service" data-bg="Допълнителни условия за Google Maps и Google Earth">Google Maps and Google Earth Additional Terms of Service</a></p>
+    <h3 data-en="Privacy" data-bg="Поверителност">Privacy</h3>
+    <p data-en="The game uses Supabase to manage email sign-in, optional public usernames, and saved scores. Eligible leaderboard entries display a public name and result. Your email and personal game history are available in your account." data-bg="Играта използва Supabase за вход с имейл, незадължителни публични имена и запазени резултати. Класацията показва публичното име и резултата на участниците. Имейлът и личната история на игрите ти са достъпни в профила ти.">The game uses Supabase to manage email sign-in, optional public usernames, and saved scores. Eligible leaderboard entries display a public name and result. Your email and personal game history are available in your account.</p>
+    <p data-en="Your browser stores preferences, sign-in state, and recent starting locations. When you use maps or Street View, your browser sends requests to Google. Google's privacy policy describes how it handles data from those requests." data-bg="Браузърът ти пази настройките, сесията и наскоро използваните начални места. Когато използваш картите или Street View, браузърът изпраща заявки до Google. Декларацията за поверителност на Google описва как се обработват данните от тези заявки.">Your browser stores preferences, sign-in state, and recent starting locations. When you use maps or Street View, your browser sends requests to Google. Google's privacy policy describes how it handles data from those requests.</p>
+    <p><a href="https://policies.google.com/privacy" data-en="Google Privacy Policy" data-bg="Декларация за поверителност на Google">Google Privacy Policy</a></p>
+  </dialog>`;
+
 /** Shared semantic shell. Screen controllers retain their existing IDs. */
 export function initializeShell(page: Page) {
   document.body.dataset.page = page;
@@ -65,8 +80,15 @@ export function initializeShell(page: Page) {
   });
   document.body.prepend(skip);
   const footer = document.createElement('footer'); footer.className = 'site-footer';
-  footer.innerHTML = '<span>© 2026 GeoQuest Bulgaria</span>';
+  footer.innerHTML = '<span>© 2026 GeoQuest Bulgaria</span><button id="open-site-policy" type="button" data-en="Terms and privacy" data-bg="Условия и поверителност">Terms and privacy</button>';
   document.body.append(footer);
+  document.body.insertAdjacentHTML('beforeend', sitePolicyMarkup);
+  const sitePolicy = document.querySelector<HTMLDialogElement>('#terms-and-privacy')!;
+  const openPolicy = () => { if (!sitePolicy.open) sitePolicy.showModal(); };
+  footer.querySelector('button')!.onclick = openPolicy;
+  const openLinkedPolicy = () => { if (location.hash === '#terms-and-privacy') openPolicy(); };
+  window.addEventListener('hashchange', openLinkedPolicy);
+  openLinkedPolicy();
   document.body.insertAdjacentHTML('beforeend', accountMarkup);
   if (!document.getElementById('personal-best')) {
     const context = document.createElement('div'); context.hidden = true;
@@ -93,16 +115,29 @@ export function initializeShell(page: Page) {
 }
 
 /** Nonblocking notifications; form validation stays next to its field. */
-export function showToast(message: string) {
+export function showToast(message: string | (() => string)) {
   let region = document.getElementById('toast-region');
   if (!region) {
     region = document.createElement('div'); region.id = 'toast-region'; region.className = 'toast-region';
     region.setAttribute('aria-live', 'polite'); document.body.append(region);
   }
   const toast = document.createElement('div'); toast.className = 'toast card';
-  const copy = document.createElement('span'); copy.textContent = message;
-  const close = document.createElement('button'); close.type = 'button'; close.textContent = t('Close');
-  close.onclick = () => toast.remove(); toast.append(copy, close); region.append(toast);
-  setTimeout(() => toast.remove(), 7000);
+  const copy = document.createElement('span');
+  const close = document.createElement('button'); close.type = 'button';
+  const localization = new AbortController();
+  const localize = () => {
+    copy.textContent = typeof message === 'string' ? message : message();
+    close.textContent = t('Close');
+  };
+  const dismiss = () => {
+    localization.abort();
+    toast.remove();
+  };
+  localize();
+  window.addEventListener('languagechange', localize, { signal: localization.signal });
+  close.onclick = dismiss;
+  toast.append(copy, close);
+  region.append(toast);
+  setTimeout(dismiss, 7000);
 }
 

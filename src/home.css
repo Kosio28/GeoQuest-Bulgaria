@@ -1,4 +1,4 @@
-body[data-page=home] .site-footer { display:none; }
+body[data-page=home]:has(.stage:not([hidden])) .site-footer { display:none; }
 .home {
   min-height:calc(100dvh - var(--header-height));
   display:grid; align-items:center;

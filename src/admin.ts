@@ -264,7 +264,7 @@ el<HTMLFormElement>('admin-editor-form').onsubmit = async event => {
     if (revision !== accessRev || access !== 'allowed') return;
     if (error) editError = error.code === '23505' ? 'duplicate' : error.code === '42501' ? 'conflict' : 'network';
     else if (!data?.length) editError = 'conflict';
-    else { dialog.close(); showToast(tr('Draft saved.','Черновата е запазена.')); void load(); }
+    else { dialog.close(); showToast(() => tr('Draft saved.','Черновата е запазена.')); void load(); }
   } catch { if (revision === accessRev) editError = 'network'; }
   finally { saveBusy = false; save.disabled = false; el<HTMLButtonElement>('draft-cancel').disabled = false; renderDialogs(); }
 };
@@ -281,7 +281,7 @@ el<HTMLFormElement>('admin-delete-form').onsubmit = async event => {
     if (revision !== accessRev || access !== 'allowed') return;
     if (error) deleteError = error.code === '42501' ? 'conflict' : 'network';
     else if (!data?.length) deleteError = 'conflict';
-    else { dialog.close(); showToast(tr('Draft deleted.','Черновата е изтрита.')); void load(); }
+    else { dialog.close(); showToast(() => tr('Draft deleted.','Черновата е изтрита.')); void load(); }
   } catch { if (revision === accessRev) deleteError = 'network'; }
   finally { deleteBusy = false; confirm.disabled = false; el<HTMLButtonElement>('delete-cancel').disabled = false; renderDialogs(); }
 };
@@ -319,7 +319,7 @@ el<HTMLFormElement>('admin-transition-form').onsubmit = async event => {
     else if (data !== true) transitionMessage = 'conflict';
     else {
       transitionDialog.close();
-      showToast(tr('Location status updated.', 'Статусът на мястото е обновен.'));
+      showToast(() => tr('Location status updated.', 'Статусът на мястото е обновен.'));
       void load();
     }
   } catch {
