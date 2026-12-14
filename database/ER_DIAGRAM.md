@@ -30,6 +30,15 @@ erDiagram
     LEADERBOARD_HIDDEN {
         uuid user_id PK,FK
     }
+    GOOGLE_LOCATION_CATALOG {
+        uuid id PK
+        text name
+        numeric longitude
+        numeric latitude
+        text environment
+        text status
+        bigint admin_revision
+    }
     LOCATION_CATALOG {
         text panorama_id PK
         jsonb metadata
@@ -39,4 +48,4 @@ erDiagram
     }
 ```
 
-`profiles` and `game_scores` have owner-only access policies. The public leaderboard derives each player's best eligible score without exposing emails or private score histories. Authorized administrators can hide or restore a player's public entries. Catalog drafts are visible only to authorized administrators and require provider verification before public use. Both role grants and moderation flags live in the private database schema.
+`profiles` and `game_scores` have owner-only access policies. The public leaderboard derives each player's best eligible score without exposing emails or private score histories. Authorized administrators can hide or restore a player's public entries. Google catalog drafts are visible only to authorized administrators. Publication exposes the editorial seed after an administrator checks live coverage. The legacy catalog serves earlier clients. Both role grants and moderation flags live in the private database schema.

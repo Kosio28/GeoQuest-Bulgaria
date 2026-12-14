@@ -14,10 +14,12 @@ recent locations, and requires at least 1.5 km between starts in a game. Failed
 lookups are not recorded as played. Service and authorization errors stop the
 round load and show a retry. Each attempt to load a round tries up to eight hints.
 The browser persists only the original seed history between visits.
-Gameplay reads the existing Supabase verified catalog once per game and converts
-its entries into coordinate hints. If the catalog request fails, gameplay uses the
-last successful catalog or the bundled hints. A verified catalog entry does not
-guarantee Street View coverage.
+Gameplay reads published editorial coordinates from the Supabase Google
+location catalog once per game. These are added to the bundled pool. If the
+catalog is empty or unavailable, the bundled hints keep the game playable.
+An administrator checks current outdoor coverage before publishing a location.
+Gameplay still resolves an official panorama on demand because availability
+can change. See [Stage 4 review](STAGE_4_REVIEW.md) for the catalog workflow.
 
 ## Reuse and billing
 
