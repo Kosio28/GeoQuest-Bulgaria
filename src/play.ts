@@ -84,6 +84,9 @@ function setExpanded(expanded: boolean) {
 
 function automaticExpansion() {
   const focused = document.activeElement;
+  const controlFocused = focused instanceof HTMLElement && focused !== toggle && panel.contains(focused) &&
+    Boolean(focused.closest('button,input,select,.maplibregl-ctrl,.maplibregl-canvas'));
+  setExpanded(expansionOverride ?? (pointerInside || interacting || controlFocused));
 }
 byId('map').addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { pointerInside = true; automaticExpansion(); } });
 panel.addEventListener('pointerleave', event => {
@@ -113,6 +116,8 @@ window.addEventListener('pointercancel', () => { interacting = false; automaticE
 panel.addEventListener('focusin', automaticExpansion);
 panel.addEventListener('focusout', () => queueMicrotask(automaticExpansion));
 toggle.onclick = () => {
+  expansionOverride = !panel.classList.contains('expanded');
+  setExpanded(expansionOverride);
 };
 
 function updateProgress() {
