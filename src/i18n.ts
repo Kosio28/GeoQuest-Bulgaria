@@ -6,6 +6,8 @@ Where in Bulgaria?|Къде в България?
 Five panoramas. One country. Trust your instincts.|Пет панорами. Една страна. Довери се на усета си.
 Explore real places, follow the clues, and put your geography skills to the test.|Разгледай истински места, следвай следите и изпитай географските си умения.
 Choose your mode|Избери режим
+Light theme|Светла тема
+Dark theme|Тъмна тема
 Classic|Класически
 No Move|Без движение
 Move, look around, and zoom|Движи се, оглеждай се и приближавай
