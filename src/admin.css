@@ -27,3 +27,8 @@
   .admin-stats { grid-template-columns:1fr; }
   .admin-stats .card { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); }
 }
+
+.location-preview.modal { width:min(52rem, calc(100% - var(--space-4))); }
+.location-preview h2 { overflow-wrap:anywhere; }
+#location-preview-status:empty { display:none; }
+#location-preview-viewer { position:relative; height:clamp(12rem, 55dvh, 32rem); background:var(--color-viewer); }
