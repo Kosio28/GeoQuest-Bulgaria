@@ -61,6 +61,8 @@ function setAccess(state: Access) {
     el<HTMLDialogElement>('admin-delete').close();
     el<HTMLDialogElement>('admin-transition').close();
     transitionAbort?.abort();
+    previewDialog.close();
+    stopPreview();
   }
   render();
 }
@@ -134,6 +136,7 @@ function renderList() {
       }, 'admin-danger');
     } else {
       if (row.status === 'verified') addAction(tr('Publish', 'Публикувай'), () => openTransition(row, 'published'), 'primary');
+      if (row.status === 'published') addAction(tr('Play this location', 'Играй на това място'), () => void openPreview(row));
       addAction(row.status === 'published' ? tr('Unpublish', 'Спри публикуването') : tr('Return to draft', 'Върни в чернова'),
         () => openTransition(row, 'draft'));
     }
@@ -330,6 +333,77 @@ el<HTMLFormElement>('admin-transition-form').onsubmit = async event => {
     renderDialogs();
   }
 };
+const previewDialog = el<HTMLDialogElement>('location-preview');
+const previewSurface = el('location-preview-viewer');
+const previewLifetime = new AbortController();
+let previewRequest: AbortController | undefined;
+let previewViewer: Promise<import('./panorama.ts').StreetViewGame> | undefined;
+let previewState: 'loading' | 'ready' | 'unavailable' | 'configuration' | 'error' = 'loading';
+
+function renderPreview() {
+  el('location-preview-status').textContent = ({
+    loading: tr('Looking for Street View coverage…', 'Търсене на покритие в Street View…'),
+    ready: '',
+    unavailable: tr('No Street View coverage was found within 150 m.', 'Няма покритие в Street View до 150 м.'),
+    configuration: tr('Google Maps is not configured.', 'Google Maps не е настроен.'),
+    error: tr('Street View could not load. Close and reopen the preview to retry.', 'Street View не се зареди. Затвори и отвори прозореца отново.'),
+  })[previewState];
+  previewSurface.hidden = previewState !== 'ready';
+}
+
+function stopPreview() {
+  previewRequest?.abort();
+  previewRequest = undefined;
+  void previewViewer?.then(viewer => {
+    if (!previewDialog.open) viewer.hide();
+  }, () => {});
+}
+
+async function openPreview(row: CatalogRow) {
+  if (access !== 'allowed' || row.status !== 'published' || previewDialog.open) return;
+  stopPreview();
+  const request = new AbortController();
+  previewRequest = request;
+  el('location-preview-title').textContent = row.name;
+  previewState = mapsKey ? 'loading' : 'configuration';
+  renderPreview();
+  previewDialog.showModal();
+  if (!mapsKey) return;
+
+  try {
+    const { findPanorama, StreetViewGame } = await import('./panorama.ts');
+    const panorama = await findPanorama([row.longitude, row.latitude], mapsKey, request.signal);
+    request.signal.throwIfAborted();
+    if (!panorama) {
+      previewState = 'unavailable';
+    } else {
+      previewViewer ??= StreetViewGame.create(previewSurface, mapsKey, previewLifetime.signal)
+        .catch(error => { previewViewer = undefined; throw error; });
+      const viewer = await previewViewer;
+      request.signal.throwIfAborted();
+      previewSurface.hidden = false;
+      await viewer.show(panorama.pano, request.signal);
+      request.signal.throwIfAborted();
+      viewer.setNavigation(true);
+      previewState = 'ready';
+    }
+  } catch {
+    if (request.signal.aborted) return;
+    previewState = 'error';
+    void previewViewer?.then(viewer => { if (previewRequest === request) viewer.hide(); }, () => {});
+  }
+  renderPreview();
+}
+
+previewDialog.addEventListener('close', () => { if (!previewDialog.open) stopPreview(); });
+window.addEventListener('languagechange', renderPreview);
+window.addEventListener('pagehide', event => {
+  if (event.persisted) return;
+  stopPreview();
+  previewLifetime.abort();
+  void previewViewer?.then(viewer => viewer.destroy(), () => {});
+});
+
 window.addEventListener('languagechange',render);
 client?.auth.onAuthStateChange((_event, session) => {
   const id = session?.user.id;

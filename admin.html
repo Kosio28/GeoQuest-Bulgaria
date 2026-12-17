@@ -103,6 +103,15 @@
       </div>
     </form>
   </dialog>
+  <dialog class="modal location-preview" id="location-preview" aria-labelledby="location-preview-title">
+    <div class="account-heading">
+      <h2 id="location-preview-title" data-dynamic></h2>
+      <form method="dialog"><button autofocus data-en="Close" data-bg="Затвори">Затвори</button></form>
+    </div>
+    <p data-en="Test round. Scores and history are disabled." data-bg="Тестов рунд. Точки и история не се записват.">Тестов рунд. Точки и история не се записват.</p>
+    <p id="location-preview-status" role="status" data-dynamic></p>
+    <div id="location-preview-viewer" role="region" data-label="Street View panorama" aria-label="Street View panorama" hidden></div>
+  </dialog>
   <script type="module" src="/src/admin.ts"></script>
 </body>
 </html>
