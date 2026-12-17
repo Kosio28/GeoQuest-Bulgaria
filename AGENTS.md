@@ -15,7 +15,7 @@ homepage-based forest green design language across all existing pages and states
 - Keep native semantic controls, visible focus, 44px targets, responsive layouts,
   and reduced-motion support. Verify 320px mobile through desktop widths.
 - Presentation refactors must preserve Supabase/auth, schema and leaderboard
-  contracts, score math, timers, Mapillary, location selection and the guessing map.
+  contracts, score math, timers, Street View, location selection and the guessing map.
 - Run `npm test` and `npm run build` for meaningful changes. Inspect affected
   routes and shared states visually on desktop/mobile in EN/BG. Distinguish
   isolated-fixture evidence from live provider/account verification.
