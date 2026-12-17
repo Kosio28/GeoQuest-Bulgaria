@@ -7,12 +7,11 @@ shell in `src/ui.ts` renders it on the main menu
 and Leaderboard. Do not duplicate the markup or restore the old
 letter G icon.
 
-`public/logo.svg` is the original supplied SVG vector and the single source for
-both the logo image and browser favicon. Preserve its 64 × 64 viewBox, rounded
-green tile, white location pin, and compass arrow. Do not rasterize, crop, stretch,
-recolor, add a background, or apply theme filters. Its fixed artwork colors are
-green `#41634E` and white `#FFFFFF`; the transparent outer inset is intentional.
-All HTML entry points reference this asset as an `image/svg+xml` favicon.
+`public/logo.svg` is the shared vector source for the logo image and browser
+favicon. The Folded atlas mark uses three green map panels and a transparent
+location dot. Preserve its 64 × 64 viewBox, fixed green `#41634E`, and transparent
+background. Do not rasterize, crop, stretch, add a background, or apply theme
+filters. All HTML entry points reference this asset as an `image/svg+xml` favicon.
 
 ## Wordmark and layout
 
