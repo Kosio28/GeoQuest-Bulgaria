@@ -3,16 +3,15 @@
 ## Brand identity
 
 Use `Logo()` from `src/Logo.ts` for every application brand lockup. The shared
-shell in `src/ui.ts` renders it on Play (including gameplay and results),
-Leaderboard, and Panorama Lab. Do not duplicate the markup or restore the old
+shell in `src/ui.ts` renders it on the main menu
+and Leaderboard. Do not duplicate the markup or restore the old
 letter G icon.
 
-`public/logo.svg` is the original supplied SVG vector and the single source for
-both the logo image and browser favicon. Preserve its 64 × 64 viewBox, rounded
-green tile, white location pin, and compass arrow. Do not rasterize, crop, stretch,
-recolor, add a background, or apply theme filters. Its fixed artwork colors are
-green `#41634E` and white `#FFFFFF`; the transparent outer inset is intentional.
-All HTML entry points reference this asset as an `image/svg+xml` favicon.
+`public/logo.svg` is the shared vector source for the logo image and browser
+favicon. The Folded atlas mark uses three green map panels and a transparent
+location dot. Preserve its 64 × 64 viewBox, fixed green `#41634E`, and transparent
+background. Do not rasterize, crop, stretch, add a background, or apply theme
+filters. All HTML entry points reference this asset as an `image/svg+xml` favicon.
 
 ## Wordmark and layout
 
@@ -34,55 +33,30 @@ in the theme primary color. The icon does not replace the wordmark.
 
 Keep the icon's original colors across surfaces and system color preferences.
 Wordmark colors continue to use `--color-text` and `--color-primary` so they
-inherit the application theme. The current application defines a light theme;
-do not introduce a new theme as part of branding changes.
+inherit the application theme. The default theme is dark. The header theme control persists the light or dark choice locally.
 
 Reuse `src/design.css` tokens and the existing page styles. Branding changes
 must not alter page composition, gameplay, authentication, or database behavior.
 
 ## Verification
 
-Run `npm run build`. Check both public HTML pages and the development-only lab at desktop and mobile
+Run `npm run build`. Check the public pages at desktop and mobile
 widths for a loaded vector icon, unchanged wordmark, consistent spacing, no
 clipping, working home navigation, and the shared SVG favicon. Recheck English
 and Bulgarian and system light/dark preferences when updating the lockup.
 
 ## Shared design system
 
-The homepage is the visual reference: pale green canvas, forest green branding,
-white surfaces, restrained outlines, and a clear hierarchy. All tokens live in
-`src/design.css`; page CSS controls composition rather than redefining controls.
-No framework or component dependency is required by this vanilla TypeScript app.
-
-### Palette
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `--color-primary` | `#3d684e` | Primary actions, scores, selected controls |
-| `--color-primary-hover` | `#31573f` | Primary action hover |
-| `--color-secondary` | `#63796a` | Supporting labels |
-| `--color-canvas` | `#f5f7f4` | Page backgrounds |
-| `--color-surface` | `#ffffff` | Cards, navigation, dialogs, fields |
-| `--color-soft` | `#edf3ed` | Selected rows, quiet badges, icon tiles |
-| `--color-text` | `#1c2520` | Main text |
-| `--color-muted` | `#5f6e64` | Descriptions and secondary text |
-| `--color-border` | `#dce4db` | Surface outlines and separators |
-| `--color-border-strong` | `#b5c7b7` | Form boundaries |
-| `--color-error` | `#a43131` | Errors and urgent timer |
-| `--color-warning` | `#8b580e` | Timer warning |
-| `--color-gold` | `#947027` | Achievement accents |
-| `--color-guess` | `#6440ab` | Guess marker, distinct from the green actual marker |
-| `--color-viewer` | `#14241c` | Panorama background and readable overlays |
-
-Keep the supplied logo artwork and geographic illustration colors intact.
-Purple denotes a guess on the map; it is not a second brand color. Dark viewer
-surfaces are intentional, while results and surrounding controls use the shared
-light theme. Do not introduce page-specific gradients or alternate color schemes.
+The game menu sets the visual direction. Use charcoal and forest surfaces,
+green for actions and gold for exceptional results. Use the paired light and
+dark tokens in `src/design.css`. The guess marker uses purple to stand apart
+from the actual position. Preserve Google attribution, controls and map colors.
+The Rhodope illustration is local menu artwork. Never load a provider for it.
 
 ### Typography
 
 Use `--font-body`: Inter when available, then Segoe UI and system sans-serif.
-There is no external font request; Cyrillic falls back locally. Normal, medium,
+Headings, scores and primary actions use locally bundled Exo 2 ExtraBold with Latin and Cyrillic subsets. Normal, medium,
 semibold and bold weights are 400, 500, 600 and 700. Use the shared size tokens:
 12px captions, 14px secondary copy/controls, 16px body, 18px supporting headings,
 24px modal headings. Page headings scale from 32px to 56px; the homepage retains
@@ -92,9 +66,7 @@ for scores and clocks. Do not reduce essential body copy to fit a layout.
 ### Spacing, surfaces, and layout
 
 The spacing scale is 4, 8, 12, 16, 20, 24, 32, 40, 48 and 64px, exposed as
-`--space-*`. Use these tokens for repeated padding and gaps. Controls use a 12px
-radius, cards 20px, dialogs 24px and badges a pill radius. Small map internals
-use 8px. Surfaces have a 1px outline and the shared subtle shadow tokens.
+`--space-*`. Use these tokens for repeated padding and gaps. Controls use a 6px radius, cards 8px and dialogs 10px. Keep regular table rows flat with fine separators.
 
 `initializeShell(page)` in `src/ui.ts` supplies the shared `Logo()`, navigation,
 active route, account modal, language control, footer, and skip link. Call it
@@ -105,15 +77,11 @@ available on every entry page using the same auth storage key.
 
 Use `.page-container` for new standard pages. Content width is 80rem (1280px),
 with responsive gutters of 20–48px; header and footer edges align with this
-column. The homepage shares those dimensions. Gameplay uses the measured
-`--header-height` to fill the remaining viewport; never hardcode header height.
+column. The homepage shares those dimensions. During gameplay and results hide the masthead and footer. Use the full dynamic viewport for Street View. Keep the HUD clear of the provider controls.
 
 The shared narrow-screen breakpoint is 760px. Navigation remains visible and
 wraps without hiding features, with the language control beside the wordmark.
-At 320px, labels use the caption size. At 1000px, split lab layouts become one
-column; below 480px, the podium stacks in rank order. Tables scroll inside their
-container; the whole page must not scroll horizontally. Dialogs stay within the
-viewport and scroll internally. Map controls retain 44px touch targets.
+At 320px, labels use the caption size. At narrow widths fold mode, difficulty and date into the player cell. Keep dialogs internally scrollable and map controls at least 44px.
 
 ### Component contract
 
@@ -158,20 +126,22 @@ switching languages while dialogs or results are visible.
 
 Before adding or changing a screen, inspect existing classes and controller
 contracts, reuse them, and add a token only when it represents a reusable design
-decision. A shared component change must work across Play, Leaderboard and Lab,
+decision. A shared component change must work across Play, Leaderboard and Admin,
 including account dialogs and gameplay/results states. Keep scoring, timing,
 location selection, map integration, Supabase/auth and database contracts outside
 presentation-only work.
 
 ### Route and state inventory
 
-- `/` and `/index.html`: homepage, mode/difficulty dialog, loading/retry,
+- `/` and `/index.html`: main menu with inline mode and difficulty controls, guide dialog, loading/retry,
   panorama gameplay, map, round result, final summary and replay.
-- `/leaderboard.html`: filters, loading/retry, empty/podium/table/pagination,
+- `/leaderboard.html`: filters, loading/retry, empty/table/pagination,
   and authenticated personal record.
-- Development-only `/lab.html`: retained panorama viewer, fullscreen, lookup, coverage and navigation tools. This page is excluded from public navigation and production build inputs by a separate concurrent change.
-- All three: signed-out sign-in/registration, signed-in public username settings,
+- `/admin.html`: access-controlled catalog and leaderboard administration.
+- All pages: signed-out sign-in/registration, signed-in public username settings,
   email, score history, paging and sign-out in the shared account dialog.
+
+The corner map button toggles expansion and supports dragging and arrow keys. The game menu allows account access, language changes and leaving a game. The timer continues while a dialog is open.
 
 There are no standalone login, registration, profile, settings or error routes.
 Their existing states use the shared surfaces; do not invent duplicate pages.

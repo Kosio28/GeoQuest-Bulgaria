@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex"><link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <title>Администратор · GeoQuest Bulgaria</title>
+</head>
+<body class="admin-page">
+  <header class="masthead"></header>
+  <main class="page-container">
+    <h1 data-en="Location catalog" data-bg="Каталог с места">Каталог с места</h1>
+    <p data-en="Check Street View coverage before publishing starting locations." data-bg="Провери покритието на Street View, преди да публикуваш начални места.">Провери покритието на Street View, преди да публикуваш начални места.</p>
+    <div class="card admin-gate" id="admin-gate">
+      <p id="admin-status" role="status" aria-live="polite" data-dynamic></p>
+      <button id="admin-sign-in" type="button" class="primary" data-en="Open account" data-bg="Отвори профила" hidden>Отвори профила</button>
+      <button id="admin-check" type="button" data-en="Check access again" data-bg="Провери достъпа отново" hidden>Провери достъпа отново</button>
+    </div>
+    <section id="admin-workspace" hidden>
+      <div class="admin-stats" aria-label="Catalog counts" id="admin-counts" data-dynamic></div>
+      <form class="card admin-filters" id="admin-filters">
+        <div><label for="admin-search" data-en="Location name begins with" data-bg="Името на мястото започва с">Името на мястото започва с</label>
+        <input id="admin-search" type="search" maxlength="80"></div>
+        <div><label for="admin-filter-status" data-en="Location status" data-bg="Статус на мястото">Статус на мястото</label>
+        <select id="admin-filter-status"><option value="" data-en="All statuses" data-bg="Всички статуси">Всички статуси</option><option value="draft" data-en="Draft" data-bg="Чернова">Чернова</option><option value="verified" data-en="Verified" data-bg="Проверено">Проверено</option><option value="published" data-en="Published" data-bg="Публикувано">Публикувано</option></select></div>
+        <button type="submit" data-en="Apply filters" data-bg="Приложи филтрите">Приложи филтрите</button>
+        <button id="admin-new" class="primary" type="button" data-en="Add draft" data-bg="Добави чернова">Добави чернова</button>
+      </form>
+      <section class="card admin-list" aria-labelledby="admin-list-title">
+        <h2 id="admin-list-title" data-en="Locations" data-bg="Места">Места</h2>
+        <p id="admin-list-status" role="status" aria-live="polite" data-dynamic></p>
+        <ul class="admin-rows" id="admin-rows" data-dynamic></ul>
+        <div class="admin-pagination" id="admin-pagination" hidden>
+          <button type="button" id="admin-prev" data-en="Previous" data-bg="Назад">Назад</button>
+          <span id="admin-page-label" data-dynamic></span>
+          <button type="button" id="admin-next" data-en="Next" data-bg="Напред">Напред</button>
+        </div>
+      </section>
+      <section class="card admin-list" aria-labelledby="moderation-heading">
+        <h2 id="moderation-heading" data-en="Leaderboard moderation" data-bg="Управление на класацията">Управление на класацията</h2>
+        <p id="moderation-stats" data-dynamic></p>
+        <form class="admin-filters" id="moderation-filters">
+          <div><label for="moderation-search" data-en="Username or player ID prefix" data-bg="Начало на име или ID на играч">Начало на име или ID на играч</label>
+          <input id="moderation-search" maxlength="40"></div>
+          <div><label for="moderation-filter" data-en="Leaderboard visibility" data-bg="Видимост в класацията">Видимост в класацията</label>
+          <select id="moderation-filter">
+            <option value="" data-en="All players" data-bg="Всички играчи">Всички играчи</option>
+            <option value="visible" data-en="Visible" data-bg="Видими">Видими</option>
+            <option value="hidden" data-en="Hidden" data-bg="Скрити">Скрити</option>
+          </select></div>
+          <button type="submit" data-en="Apply filters" data-bg="Приложи филтрите">Приложи филтрите</button>
+        </form>
+        <p id="moderation-status" role="status" data-dynamic></p>
+        <ul class="admin-rows" id="moderation-rows" data-dynamic></ul>
+        <div class="admin-pagination" id="moderation-pages" hidden>
+          <button type="button" id="moderation-prev" data-en="Previous" data-bg="Назад">Назад</button>
+          <span id="moderation-page" data-dynamic></span>
+          <button type="button" id="moderation-next" data-en="Next" data-bg="Напред">Напред</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog class="modal" id="moderation-dialog" aria-labelledby="moderation-title">
+    <form id="moderation-form">
+      <h2 id="moderation-title" data-dynamic></h2>
+      <p id="moderation-player" data-dynamic></p>
+      <p data-en="The player's own score history is preserved." data-bg="Личната история на играча се запазва.">Личната история на играча се запазва.</p>
+      <p id="moderation-error" role="status" data-dynamic></p>
+      <div class="account-actions">
+        <button type="button" id="moderation-cancel" data-en="Cancel" data-bg="Отказ" autofocus>Отказ</button>
+        <button type="submit" id="moderation-confirm" class="primary" data-en="Confirm" data-bg="Потвърди">Потвърди</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="modal admin-editor" id="admin-editor" aria-labelledby="admin-editor-title">
+    <form id="admin-editor-form">
+      <div class="account-heading"><h2 id="admin-editor-title" data-dynamic></h2></div>
+      <div class="admin-editor-fields">
+        <div class="admin-editor-name"><label for="draft-name" data-en="Location name" data-bg="Име на мястото">Име на мястото</label><input id="draft-name" maxlength="80" required></div>
+        <div class="admin-editor-environment"><label for="draft-env" data-en="Environment" data-bg="Среда">Среда</label><select id="draft-env"><option value="unknown" data-en="Unknown" data-bg="Неизвестна">Неизвестна</option><option value="urban" data-en="Urban" data-bg="Градска">Градска</option><option value="rural" data-en="Rural" data-bg="Извънградска">Извънградска</option></select><small data-en="Suggested near classified locations. You can change it." data-bg="Предлага се близо до класифицирани места. Можеш да го промениш.">Предлага се близо до класифицирани места. Можеш да го промениш.</small></div>
+        <section class="admin-location-picker" data-label="Location picker" aria-label="Location picker">
+          <div class="admin-location-panel">
+            <p class="hint" id="draft-map-help" data-en="Click the map or drag the pin to choose a location." data-bg="Кликни върху картата или премести маркера, за да избереш място.">Кликни върху картата или премести маркера, за да избереш място.</p>
+            <div id="draft-map" role="region" aria-label="Location selection map" data-label="Location selection map" aria-describedby="draft-map-help"></div>
+            <p id="draft-map-status" role="status" aria-live="polite" data-dynamic></p>
+            <button type="button" id="draft-map-retry" data-en="Retry map" data-bg="Опитай картата отново" hidden>Опитай картата отново</button>
+          </div>
+          <div class="admin-location-panel">
+            <p class="hint" data-en="Street View preview" data-bg="Преглед в Street View">Преглед в Street View</p>
+            <div id="draft-street-view" role="region" aria-label="Street View preview" data-label="Street View preview" aria-busy="false">
+              <p id="draft-street-status" role="status" aria-live="polite" data-dynamic></p>
+              <button type="button" id="draft-street-retry" data-en="Retry Street View" data-bg="Опитай Street View отново" hidden>Опитай Street View отново</button>
+            </div>
+          </div>
+        </section>
+        <details class="admin-advanced" id="draft-advanced">
+          <summary data-en="Advanced coordinates" data-bg="Разширени координати">Разширени координати</summary>
+          <div class="admin-coordinate-field">
+            <label for="draft-coordinates" data-en="Coordinates (latitude, longitude)" data-bg="Координати (ширина, дължина)">Координати (ширина, дължина)</label>
+            <input id="draft-coordinates" inputmode="decimal" autocomplete="off" placeholder="42.69770, 23.32190" aria-describedby="draft-coordinate-help">
+            <small id="draft-coordinate-help" data-en="Enter decimal degrees, latitude first." data-bg="Въведи десетични градуси, първо географската ширина.">Въведи десетични градуси, първо географската ширина.</small>
+          </div>
+        </details>
+      </div>
+      <p id="draft-feedback" role="status" aria-live="polite" data-dynamic></p>
+      <div class="account-actions"><button type="button" id="draft-cancel" data-en="Cancel" data-bg="Отказ">Отказ</button><button type="submit" class="primary" id="draft-save" data-en="Save draft" data-bg="Запази черновата">Запази черновата</button></div>
+    </form>
+  </dialog>
+  <dialog class="modal" id="admin-delete" aria-labelledby="admin-delete-title">
+    <form id="admin-delete-form">
+      <h2 id="admin-delete-title" data-en="Delete draft?" data-bg="Да се изтрие ли черновата?">Да се изтрие ли черновата?</h2>
+      <p id="admin-delete-message" data-dynamic></p>
+      <p id="delete-feedback" role="status" aria-live="polite" data-dynamic></p>
+      <div class="account-actions"><button type="button" id="delete-cancel" autofocus data-en="Cancel" data-bg="Отказ">Отказ</button><button type="submit" class="admin-danger" id="delete-confirm" data-en="Delete record" data-bg="Изтрий записа">Изтрий записа</button></div>
+    </form>
+  </dialog>
+  <dialog class="modal" id="admin-transition" aria-labelledby="transition-title">
+    <form id="admin-transition-form">
+      <h2 id="transition-title" data-dynamic></h2>
+      <p id="transition-message" data-dynamic></p>
+      <p id="transition-feedback" role="status" data-dynamic></p>
+      <div class="account-actions">
+        <button type="button" id="transition-cancel" autofocus data-en="Cancel" data-bg="Отказ">Отказ</button>
+        <button type="submit" class="primary" id="transition-confirm" data-dynamic></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="modal location-preview" id="location-preview" aria-labelledby="location-preview-title">
+    <div class="account-heading">
+      <h2 id="location-preview-title" data-dynamic></h2>
+      <form method="dialog"><button autofocus data-en="Close" data-bg="Затвори">Затвори</button></form>
+    </div>
+    <p data-en="Test round. Scores and history are disabled." data-bg="Тестов рунд. Точки и история не се записват.">Тестов рунд. Точки и история не се записват.</p>
+    <p id="location-preview-status" role="status" data-dynamic></p>
+    <div id="location-preview-viewer-slot"><div id="location-preview-viewer" role="region" data-label="Street View preview" aria-label="Street View preview" hidden></div></div>
+  </dialog>
+  <script type="module" src="/src/admin.ts"></script>
+</body>
+</html>

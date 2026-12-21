@@ -6,6 +6,8 @@ Where in Bulgaria?|Къде в България?
 Five panoramas. One country. Trust your instincts.|Пет панорами. Една страна. Довери се на усета си.
 Explore real places, follow the clues, and put your geography skills to the test.|Разгледай истински места, следвай следите и изпитай географските си умения.
 Choose your mode|Избери режим
+Light theme|Светла тема
+Dark theme|Тъмна тема
 Classic|Класически
 No Move|Без движение
 Move, look around, and zoom|Движи се, оглеждай се и приближавай
@@ -61,6 +63,7 @@ GUESS|ПОТВЪРДИ
 Your guess|Твоят маркер
 Actual location|Истинско място
 Imagery:|Изображения:
+Drag or use arrow keys to resize the map|Влачи или използвай стрелките за промяна на размера на картата
 Expand map|Разгъни картата
 Shrink map|Свий картата
 Next photo|Следваща снимка
@@ -74,16 +77,24 @@ Turn right|Завърти надясно
 Turn around|Обърни се
 Nearby photo|Близка снимка
 No Move · Drag to look around. Scroll to zoom.|Без движение · Влачи за оглед. Превърти за приближаване.
-Moving…|Преместване…
-Drag to look around. Scroll to zoom.|Влачи за оглед. Превърти за приближаване.
-No connected photos here. You can still look around and zoom.|Тук няма свързани снимки. Можеш да се оглеждаш и приближаваш.
-Looking for nearby photos…|Търсене на близки снимки…
-Some map data could not load. Check your connection.|Част от картата не се зареди. Провери връзката.
-Finding a verified Bulgarian panorama…|Търсене на проверена панорама от България…
-Set VITE_MAPILLARY_ACCESS_TOKEN in .env.local and restart the server.|Настрой VITE_MAPILLARY_ACCESS_TOKEN в .env.local и рестартирай сървъра.
-No more verified panoramas are available.|Няма повече проверени панорами.
-The guessing map could not start. Check that WebGL is enabled and retry.|Картата не се зареди. Провери дали WebGL е включен и опитай отново.
+Drag to look around and use Street View arrows to move.|Влачи за оглед и използвай стрелките на Street View за движение.
+Finding a Bulgarian Street View panorama…|Търсене на панорама от Street View в България…
+Street View panorama|Панорама от Street View
+Loading the guessing map…|Зареждане на картата…
+Google Maps could not load. Check your connection and retry.|Google Maps не се зареди. Провери връзката си и опитай отново.
+Google Maps authorization failed. Check the site configuration.|Google Maps отказа достъп. Провери настройките на сайта.
+Google Maps is not configured for this build.|Google Maps не е настроен за тази версия.
+Google Street View could not find a panorama. Check the connection and try again.|Street View не намери панорама. Провери връзката си и опитай отново.
+Google Street View could not load this panorama. Check your connection and retry.|Street View не зареди панорамата. Провери връзката си и опитай отново.
+No more Bulgarian Street View panoramas were found. Try again.|Не бяха намерени други панорами от Street View в България. Опитай отново.
+The guessing map could not start. Check your connection and retry.|Картата не се зареди. Провери връзката си и опитай отново.
 GAME COMPLETE|ИГРАТА ЗАВЪРШИ
+Global rankings|Световна класация
+Game menu|Меню на играта
+The timer keeps running.|Времето продължава да тече.
+Leave game|Прекрати играта
+Main Menu|Главно меню
+Best round|Най-добър рунд
 ROUND|РУНД
 RESULT|РЕЗУЛТАТ
 Round|Рунд
@@ -113,20 +124,21 @@ s|сек
 m|м
 km|км
 min|мин
-WebGL support is required for interactive panoramas.|За интерактивни панорами е необходим WebGL.
-This image has no verified position inside Bulgaria.|Снимката няма проверено местоположение в България.
-Mapillary does not identify this image as a spherical panorama.|Mapillary не разпознава снимката като сферична панорама.
-Mapillary could not load this image. Try again or check the client token.|Mapillary не зареди снимката. Опитай отново или провери клиентския токен.
-Mapillary could not complete the request. Check the connection and try again.|Mapillary не изпълни заявката. Провери връзката и опитай отново.
-The Mapillary request timed out. Try again.|Заявката към Mapillary изтече. Опитай отново.
-Mapillary access was denied. Check the client token.|Достъпът до Mapillary е отказан. Провери клиентския токен.
-Mapillary is temporarily unavailable. Try again.|Mapillary временно не е достъпен. Опитай отново.
+Loading public username…|Зареждане на публичното име…
+Could not load username. Reopen your account to retry.|Името не се зареди. Отвори профила отново.
+Use 3–30 letters, numbers, spaces, hyphens or underscores.|Използвай 3–30 букви, цифри, интервали, тирета или долни черти.
+Public username saved.|Публичното име е запазено.
+Could not save username.|Името не се запази.
+Registration failed. Check your details or try again later.|Регистрацията е неуспешна. Провери данните си или опитай по-късно.
 Sign-in failed. Check your details or try again later.|Влизането е неуспешно. Провери данните си или опитай по-късно.
 Map data: Natural Earth · Public domain|Картографски данни: Natural Earth · Обществено достояние
 Five rounds|Пет рунда
 25,000 points|25 000 точки
 Real panoramas|Истински панорами
 Location map|Карта за предположения
+Location picker|Избор на място
+Location selection map|Карта за избор на място
+Street View preview|Преглед в Street View
 Use arrow keys to move the map. Press Enter to place your guess at the center.|Използвай стрелките, за да преместиш картата, и натисни Enter, за да поставиш маркер в центъра.
 Game round|Игрален рунд
 Explore connected images|Разгледай свързаните снимки
@@ -137,14 +149,6 @@ export const lang = () => language;
 export const t = (text: string): string => {
   if (language === 'en') return text;
   if (bg[text]) return bg[text];
-  const checking = /^Checking image (\d+)…$/.exec(text);
-  if (checking) return `Проверка на снимка ${checking[1]}…`;
-  const loading = /^Loading image (\d+)…$/.exec(text);
-  if (loading) return `Зареждане на снимка ${loading[1]}…`;
-  const pool = /^(\d+) starting locations available, including the verified starter set\.$/.exec(text);
-  if (pool) return `${pool[1]} налични начални места, включително проверения начален набор.`;
-  const connections = /^(\d+) Mapillary graph connections\. Destinations are checked when selected\.$/.exec(text);
-  if (connections) return `${connections[1]} връзки в Mapillary. Местата се проверяват при избор.`;
   return text;
 };
 const originals = new WeakMap<Node, string>();

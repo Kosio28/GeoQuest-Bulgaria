@@ -1,5 +1,7 @@
 # Седмичен отчет за Етап 2
 
+> Архивен отчет за Етап 2. За текущата версия виж [Google Street View](../docs/GOOGLE_STREET_VIEW.md).
+
 **GeoQuest Bulgaria · Константин и Илиан · 10. клас**
 
 [Общо хранилище](https://github.com/Kosio28/GeoQuest-Bulgaria) · [GitHub Issues](https://github.com/Kosio28/GeoQuest-Bulgaria/issues) · [Структура от Supabase](Week2_Supabase_Schema.md)

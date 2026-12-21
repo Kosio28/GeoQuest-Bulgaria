@@ -1,0 +1,3770 @@
+[
+  {
+    "coordinates": [
+      22.5896975,
+      42.8797033
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.7200399,
+      43.1305093
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8957139,
+      42.7812953
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.289218,
+      42.5923102
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.709266,
+      42.7179062
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3463389,
+      42.6812567
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.943486,
+      43.2129158
+    ],
+    "region": "Northeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      25.3195472,
+      41.6451574
+    ],
+    "region": "South Central",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      27.446556,
+      43.1736045
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6674702,
+      43.0969614
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      25.3978754,
+      42.6255938
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.0104037,
+      43.2296375
+    ],
+    "region": "Northeast",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      27.6119003,
+      42.5822226
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.3202166,
+      42.6800425
+    ],
+    "region": "Southeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      22.8747569,
+      43.9888664
+    ],
+    "region": "Northwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.4070352,
+      42.8165491
+    ],
+    "region": "Northwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      25.6068196,
+      43.1173997
+    ],
+    "region": "North Central",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      27.5195928,
+      42.5654364
+    ],
+    "region": "Southeast",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      23.0314577,
+      43.1862071
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.7809837,
+      42.8619227
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4093076,
+      41.7223207
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1857024,
+      42.6249466
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      25.1725754,
+      42.5685119
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.300732,
+      42.6453923
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      26.552099,
+      43.5227305
+    ],
+    "region": "Northeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.8415802,
+      42.0677375
+    ],
+    "region": "South Central",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      26.5147275,
+      43.1980279
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.6292336,
+      43.3830715
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.7466091,
+      42.1466906
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.031167,
+      43.2570948
+    ],
+    "region": "Northeast",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      26.7521202,
+      42.6775147
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      27.4805843,
+      42.4883602
+    ],
+    "region": "Southeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      22.6816444,
+      43.6251342
+    ],
+    "region": "Northwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.4924593,
+      43.2046956
+    ],
+    "region": "Northwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.7634415,
+      42.8868142
+    ],
+    "region": "North Central",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      26.3641354,
+      42.7147637
+    ],
+    "region": "Southeast",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      25.3511875,
+      43.6162105
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1329282,
+      42.2061847
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4473048,
+      42.7952943
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.9134609,
+      41.9786039
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7117008,
+      42.2950465
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.5745357,
+      43.7312362
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.3174987,
+      42.878976
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.7088915,
+      41.5754276
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.3942147,
+      42.6115237
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.5051137,
+      42.4894842
+    ],
+    "region": "Southeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.2187226,
+      43.4015019
+    ],
+    "region": "Northwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.3681386,
+      42.8283533
+    ],
+    "region": "Northwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      23.6953298,
+      42.8362825
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2512727,
+      42.8905046
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.875353,
+      42.6412214
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3518711,
+      42.5884074
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.3208013,
+      42.5070211
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3262578,
+      42.6904167
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.9099039,
+      43.205144
+    ],
+    "region": "Northeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.6548771,
+      42.0647141
+    ],
+    "region": "South Central",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      28.5573647,
+      43.4528307
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.6179961,
+      43.4047877
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.3302286,
+      42.1826596
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.5030488,
+      42.0228304
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.334249,
+      42.6924886
+    ],
+    "region": "Southeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.3289563,
+      42.8471164
+    ],
+    "region": "Northwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      22.8099725,
+      43.4084293
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.0206125,
+      43.6221071
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5795819,
+      42.1902009
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3140787,
+      42.613538
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.3850002,
+      41.8910789
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3527784,
+      42.6529983
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.784141,
+      42.1942195
+    ],
+    "region": "South Central",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      27.4730538,
+      43.128659
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.9603977,
+      43.8502143
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      25.6539525,
+      42.4333852
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      26.3246045,
+      42.7488071
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8516243,
+      42.8726915
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2567507,
+      42.8265574
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7168922,
+      42.7811658
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1645128,
+      42.6613889
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.5444338,
+      42.7867005
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2817022,
+      41.5687191
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.926725,
+      43.1722208
+    ],
+    "region": "Northeast",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.1170704,
+      43.2769133
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.3424901,
+      42.8836648
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.7943581,
+      42.1376835
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.8912614,
+      42.7147762
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6617612,
+      42.8796288
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.291994,
+      42.9444668
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1458913,
+      42.7661715
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1273631,
+      42.0346588
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.2081822,
+      42.7631136
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0946768,
+      42.016639
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.5737577,
+      43.6416334
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6424965,
+      43.0811403
+    ],
+    "region": "North Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.3181517,
+      42.1660267
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.2679739,
+      42.7109614
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9083634,
+      43.816803
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.486517,
+      42.8654113
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4580019,
+      42.2184775
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.245042,
+      42.6365377
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.2585109,
+      42.7456018
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.259591,
+      42.6655812
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.1311638,
+      43.387768
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      27.6381343,
+      42.4340969
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.574556,
+      42.9088129
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.9653088,
+      43.7663783
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4422899,
+      42.7530077
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.7051881,
+      42.501069
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.48717,
+      41.8356942
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.5767974,
+      43.1603027
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6356142,
+      42.4437471
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.8518751,
+      42.1718055
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2666545,
+      43.119629
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.5483164,
+      43.0858009
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7687472,
+      42.1583806
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2729625,
+      42.5634552
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.9447061,
+      42.7555165
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.389963888889,
+      42.663464323105
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      26.4194823,
+      42.8587246
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6275853,
+      42.4266186
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.5252196,
+      41.9801818
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4262759,
+      43.0304669
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2997969,
+      42.8196532
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5916394,
+      42.246201
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2066656,
+      42.7134356
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.6108894,
+      42.7779504
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0747427,
+      42.0188025
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.2692983,
+      42.8357922
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3132667,
+      42.1912767
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.3847236,
+      42.7418301
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7228629,
+      42.8155819
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.348786,
+      42.8043034
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.181066,
+      42.5854772
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4505493,
+      42.701092
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.5825254,
+      41.8191707
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0890383,
+      41.9937748
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      26.4461186,
+      42.8896429
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.7291914,
+      42.1384612
+    ],
+    "region": "South Central",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.6076666,
+      42.3972084
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3871238,
+      43.0403626
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.9017838,
+      42.8409079
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4766338,
+      41.5532805
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2542014,
+      42.6027151
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.2139915,
+      42.7904355
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3647061,
+      42.6736634
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.3352224,
+      43.4314845
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      27.530055,
+      42.0610285
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.293256,
+      43.0123317
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.4975247,
+      43.4244128
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9627514,
+      42.7533421
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3789333,
+      42.6179329
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.3480923,
+      42.5666226
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.319666793665,
+      42.712427904776
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.4707725,
+      43.3816386
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      27.7520534,
+      42.2837663
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8040466,
+      42.8813597
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.7260734,
+      43.469442
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0297258,
+      42.5587787
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2068768,
+      42.7471053
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.5946027,
+      41.6074648
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6748197,
+      42.2711008
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.5771373,
+      43.4800901
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.82701,
+      42.8434705
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.9875191,
+      43.6947197
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4431235,
+      41.5263644
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5616363,
+      42.3122585
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.8928608,
+      42.7351766
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1059088,
+      42.0040962
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      26.4570235,
+      42.8324934
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.5669851,
+      42.1717752
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6773494,
+      43.7980643
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.143029,
+      43.3584965
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9306025,
+      42.719728
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0178981,
+      42.5946221
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.3529493,
+      42.7544688
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      28.069996,
+      43.3418642
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      27.8872065,
+      42.7541737
+    ],
+    "region": "Southeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4779008,
+      43.1702793
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.501844,
+      43.2067033
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9869076,
+      42.7122974
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4438052,
+      42.5921439
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.6503783,
+      42.7509457
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2919978,
+      42.6843612
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.2940816,
+      42.8796502
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4789384,
+      42.8288327
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6580318,
+      43.023857
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5122973,
+      42.627499
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      25.5027115,
+      42.0031883
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7002307,
+      42.2760963
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.3442963,
+      42.8618137
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3778495,
+      43.0822726
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.746374,
+      42.9787965
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.109138,
+      42.4695811
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1443637,
+      42.707435
+    ],
+    "region": "Southwest",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      24.6188291,
+      41.9272273
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3639742,
+      42.7504743
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.1152619,
+      43.3632083
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6615028,
+      42.8418363
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2650258,
+      42.9177583
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7999972,
+      42.7823835
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.391327,
+      42.1304458
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3700935,
+      42.6455097
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.7987817,
+      42.8180643
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.7056206,
+      43.0019409
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.4839447,
+      42.3719799
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.4530284,
+      42.6063656
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.347399,
+      42.697511
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      27.09541,
+      43.500172
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7038929,
+      42.8619623
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.514625,
+      43.1465231
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8615747,
+      42.6124105
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.5561052,
+      42.0743913
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.400471,
+      42.6517714
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.4089972,
+      43.406109
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4827588,
+      43.1402566
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.8901304,
+      43.7020876
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.362319,
+      41.731221
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3841407,
+      42.614285
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3173007,
+      42.6772832
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      28.5339854,
+      43.6722131
+    ],
+    "region": "Northeast",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0832076,
+      43.1679163
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6132269,
+      43.2213334
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1436963,
+      42.733921
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2472245,
+      42.0727925
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.406170417426,
+      42.684956006755
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.4750378,
+      43.0882724
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3876277,
+      42.1782755
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2537557,
+      42.7749746
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3337488,
+      42.6575387
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      23.1795584,
+      43.0676778
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.5889326,
+      43.242951
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4137717,
+      41.7517332
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.8729739,
+      41.9863681
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7190912,
+      42.2821263
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      22.7663413,
+      43.3976632
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.875443,
+      42.9281409
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6333307,
+      42.4339559
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3109605,
+      42.7574014
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2547762,
+      42.7266137
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      22.6261737,
+      42.873328
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.1040858,
+      43.0263286
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4665597,
+      41.8870883
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.358136,
+      42.6399928
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.679601,
+      42.2987662
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      22.9350415,
+      43.0710351
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3155099,
+      43.1986052
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8089286,
+      42.5411742
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.2240978,
+      42.1034423
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2694173,
+      41.5518344
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.0676797,
+      43.1994198
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.6220597,
+      42.956265
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1808011,
+      41.337203
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.1952927,
+      41.768599
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6165571,
+      43.0935759
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.6525407,
+      42.9635891
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6564257,
+      42.7406501
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3291399,
+      41.6293817
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4726916,
+      42.9744662
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.393906,
+      43.6128061
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2854257,
+      42.4829223
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3735627,
+      42.02231
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1231678,
+      43.1228681
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.0069507,
+      43.4765938
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6636578,
+      42.5398889
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2936463,
+      42.1220201
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2048393,
+      43.1827432
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.4257379,
+      43.146818
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5930117,
+      42.5527399
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.7561034,
+      42.6541829
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7827524,
+      42.8442648
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.4233831,
+      42.8579235
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0760584,
+      42.7511578
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.939212,
+      41.9459938
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7905798,
+      42.8331759
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.1300903,
+      43.6526116
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.4538075,
+      42.5932306
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.9971388,
+      42.0107024
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5587264,
+      42.9502924
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3866275,
+      42.211628
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2806381,
+      42.0009357
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3193696,
+      43.0956545
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.3626919,
+      42.3136253
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2178859,
+      41.9432033
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.698646,
+      42.8099996
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7034451,
+      42.4147848
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.9866284,
+      42.5125324
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6128635,
+      42.8995298
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5873678,
+      42.1914239
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.4251528,
+      42.105411
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6579682,
+      42.8429423
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4102631,
+      41.6907996
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.1031558,
+      41.5025319
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2298181,
+      43.1271866
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7266418,
+      41.5729174
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.786246,
+      42.7955922
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5237442,
+      43.8908706
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9051769,
+      42.3851433
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.3216087,
+      42.7483057
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7667266,
+      42.8020033
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.185349,
+      42.5083738
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.3218453,
+      42.6178517
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7042351,
+      43.1398508
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1566437,
+      41.9568794
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.158856,
+      42.5016619
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8160467,
+      43.7401096
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1446052,
+      42.2490058
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.4017782,
+      42.7371498
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6842868,
+      44.2054951
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1819443,
+      42.1293754
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.8327866,
+      42.5429572
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7773451,
+      42.585746
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.1792397,
+      42.4776119
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9485187,
+      42.8835898
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9138342,
+      42.7881051
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.6788902,
+      41.6370886
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0718359,
+      42.9770458
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.119512,
+      42.0927316
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.1257716,
+      41.5286967
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0263892,
+      42.9258013
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.428445,
+      42.5556879
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.1958262,
+      42.6695192
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0011839,
+      42.9405374
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1349532,
+      41.3202694
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3482248,
+      42.7201473
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7910768,
+      42.907751
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2645363,
+      41.4495816
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2209968,
+      42.7317925
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.168915,
+      42.9753292
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5205864,
+      42.1585742
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3410181,
+      41.6588534
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1626862,
+      43.2051812
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9682685,
+      42.5508715
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.577937,
+      42.0460287
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0293978,
+      42.9557406
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8585485,
+      42.7687732
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3042723,
+      42.0385969
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7845499,
+      43.4290206
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4852626,
+      42.5522987
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.2015692,
+      42.5217822
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5831897,
+      43.1538143
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8413053,
+      42.6387144
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.7610889,
+      42.0251112
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2900352,
+      42.5370564
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.463658,
+      41.6137169
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5313971,
+      42.9108408
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9868989,
+      42.0435292
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.9106547,
+      42.5141367
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6306427,
+      44.0306264
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2059048,
+      41.6434961
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.5440764,
+      42.5122131
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7686062,
+      42.9519353
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9487864,
+      41.7851646
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.4135469,
+      41.3959188
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5144015,
+      42.9464697
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.571816,
+      42.3031071
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.6390063,
+      41.6443609
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1956856,
+      42.8419852
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7124142,
+      42.7343355
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.3267154,
+      42.2019769
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.271956,
+      42.9823036
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9819885,
+      41.9992639
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.921778,
+      42.7812148
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0740685,
+      43.1685991
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5590573,
+      42.4583915
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.3749401,
+      41.6931345
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6080827,
+      42.8723683
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0842889,
+      42.7042889
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.025147,
+      42.5052688
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0379222,
+      42.8517472
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7954494,
+      42.5456123
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.8930139,
+      42.3169404
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1950626,
+      43.1369124
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6109543,
+      41.3832482
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.9026125,
+      41.6647236
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4717928,
+      42.9451065
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8929443,
+      42.5445125
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.2655163,
+      42.0974992
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1840051,
+      43.0474596
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7379439,
+      42.4675789
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.7152614,
+      42.3833529
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6983477,
+      42.8875493
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1804246,
+      42.5007957
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.2397644,
+      42.6301463
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3811984,
+      42.3536024
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.3283359,
+      42.7160195
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5750174,
+      42.7060484
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.9904722,
+      41.6221389
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1229513,
+      42.5395082
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.8703668,
+      41.6435869
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.327828,
+      42.5248415
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.9048432,
+      42.0159348
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8152811,
+      42.7995586
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.8308056,
+      42.2443056
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5231908,
+      42.3839623
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.116304,
+      42.5371089
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9225065,
+      42.64955
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.743128,
+      42.1837357
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5555862,
+      42.7714687
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3515416,
+      42.2308856
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7642058,
+      42.7496524
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5556611,
+      41.9508073
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3990797,
+      42.4928281
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5814095,
+      42.0313623
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0597256,
+      42.1257432
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8395145,
+      42.3440856
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.724628,
+      42.4831605
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4092465,
+      41.8586614
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1393619,
+      41.3982743
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5270979,
+      41.8851089
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8106945,
+      42.6534788
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2002657,
+      42.524528
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7587649,
+      42.7979173
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5119788,
+      42.5810798
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.9221164,
+      42.3569729
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5560666,
+      42.1735099
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.4405118,
+      42.5653957
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6144343,
+      41.4161185
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1808964,
+      42.6985342
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6641769,
+      42.4869945
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6551295,
+      42.7010005
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8203021,
+      42.0367961
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0754895,
+      42.3146559
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9241996,
+      41.969751
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3407488,
+      42.1339516
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0301729,
+      42.3167718
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8873674,
+      42.4912054
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1487202,
+      42.3369434
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5759351,
+      42.2192769
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.2954856,
+      42.5098007
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9779985,
+      42.7896021
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6507904,
+      42.7719228
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5277892,
+      41.9213469
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6528527,
+      42.4569027
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8206053,
+      42.3694672
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.4392851,
+      42.3112558
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9763873,
+      42.159917
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8525958,
+      42.5495525
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1433868,
+      42.6950239
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.5511499,
+      42.5140915
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3271563,
+      41.8865215
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.864085,
+      42.5196527
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0430994,
+      42.6485298
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.4824074,
+      42.5755332
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.6241883,
+      42.1947608
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4158351,
+      41.4988317
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.0286207,
+      41.3947025
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3706463,
+      41.65548
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.7944896,
+      42.7248065
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.6698943,
+      42.4282871
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4737151,
+      41.969109
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.4701576,
+      41.8006887
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.1365422,
+      42.2909192
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.8083872,
+      42.1762038
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.0550393,
+      42.5107182
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.1037885,
+      42.2442262
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.4007996,
+      42.3155405
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5802753,
+      41.9176801
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.8745711,
+      41.9867914
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9539462,
+      41.396031
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.9636239,
+      42.5939435
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.3981359,
+      41.5225443
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5530067,
+      41.9841681
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5670406,
+      41.885315
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.19486318103,
+      41.863104953717
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      24.8756667,
+      42.2606389
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      25.991569629227,
+      43.727167350275
+    ],
+    "region": "North Central",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.7374517,
+      41.4119138
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      26.4696794,
+      42.5169727
+    ],
+    "region": "Southeast",
+    "environment": "unknown"
+  },
+  {
+    "coordinates": [
+      23.2017168,
+      42.8860272
+    ],
+    "region": "Northwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      23.5240528,
+      42.7953165
+    ],
+    "region": "Southwest",
+    "environment": "rural"
+  },
+  {
+    "coordinates": [
+      22.68403613727,
+      42.283661551208
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      22.659724917014,
+      42.280551426454
+    ],
+    "region": "Southwest",
+    "environment": "urban"
+  },
+  {
+    "coordinates": [
+      24.6743111,
+      42.728563
+    ],
+    "region": "South Central",
+    "environment": "rural"
+  }
+]
