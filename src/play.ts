@@ -1,3 +1,5 @@
+import { CITY_TIME, citySeeds, inCity, regionName, type Region } from './regions.ts';
+import { distanceMeters } from './game.ts';
 import { t, lang } from './i18n.ts';
 import { saveCompletedScore } from './account-entry.ts';
 import { Game, MAX_GAME_SCORE, MAX_ROUND_SCORE, ROUND_COUNT, DIFFICULTIES, SCORING_VERSION, type Difficulty, type Mode } from './game.ts';
@@ -45,6 +47,23 @@ let used: Set<string>;
 let busy = false;
 let usedPanoramas: Set<string>;
 let difficulty: Difficulty = 'relaxed';
+let region: Region = 'all';
+let cityRounds: { seed: LocationSeed; found: GooglePanoramaLocation }[] = [];
+const roundTime = () => region === 'all' ? DIFFICULTIES[difficulty] : CITY_TIME;
+async function prepareCityRounds(apiKey: string, city: Exclude<Region, 'all'>) {
+  const pool = citySeeds(city);
+  const rounds: typeof cityRounds = [];
+  while (pool.length && rounds.length < ROUND_COUNT) {
+    const [seed] = pool.splice(Math.floor(Math.random() * pool.length), 1);
+    const found = await findPanorama(seed.point, apiKey, pageLifetime.signal);
+    if (found && inCity(city, found.point) && rounds.every(round =>
+      round.found.pano !== found.pano && distanceMeters(round.found.point, found.point) >= 120)) {
+      rounds.push({ seed, found });
+    }
+  }
+  if (rounds.length !== ROUND_COUNT) throw new PanoramaError('Not enough Street View coverage in this city for five rounds. Choose another city or retry.');
+  return rounds;
+}
 const clock = new RoundClock();
 let ticking: ReturnType<typeof setInterval> | undefined;
 let displayedRemaining: number | null | undefined;
@@ -153,7 +172,7 @@ toggle.onclick = event => {
 
 function updateProgress() {
   const mode = game.mode === 'classic' ? t('Classic') : t('No Move');
-  progress.innerHTML = `<span>${mode}</span><b>${t('Round')} ${game.round}/${ROUND_COUNT}</b>
+  progress.innerHTML = `<span>${mode} · ${regionName(region, lang())}</span><b>${t('Round')} ${game.round}/${ROUND_COUNT}</b>
     <strong>${points(game.totalPoints)} ${t('pts')}</strong>`;
 }
 
@@ -164,6 +183,10 @@ function renderMoves() {
 }
 
 async function chooseLocation(apiKey: string) {
+  if (region !== 'all') {
+    if (!cityRounds.length) cityRounds = await prepareCityRounds(apiKey, region);
+    return cityRounds[game.round - 1];
+  }
   const pool = locationPool ??= await loadLocationCatalog();
   const excluded = new Set(used);
   // Only unavailable, duplicate, or unsuitable panoramas consume another attempt.
@@ -237,10 +260,10 @@ async function loadRound() {
     viewer.setNavigation(game.canMove);
     used.add(seed.id);
     usedPanoramas.add(found.pano);
-    picker.recordPlayed(resolvedLocation(seed, found.point), seed);
+    if (region === 'all') picker.recordPlayed(resolvedLocation(seed, found.point), seed);
     pendingLocation = undefined;
-    clock.start(DIFFICULTIES[difficulty]);
-    if (DIFFICULTIES[difficulty] !== null) ticking = setInterval(tick, 100);
+    clock.start(roundTime());
+    if (roundTime() !== null) ticking = setInterval(tick, 100);
     tick();
     byId('loading').hidden = true;
     byId('explore').hidden = false;
@@ -318,8 +341,9 @@ function submitGuess(expired = false) {
       total_points: game.totalPoints,
       duration_ms: Math.round(game.durationMs),
       completed_at: new Date().toISOString(),
-      difficulty,
-      time_limit_seconds: DIFFICULTIES[difficulty],
+      difficulty: region === 'all' ? difficulty : null,
+      region,
+      time_limit_seconds: roundTime(),
       scoring_version: SCORING_VERSION,
     }));
   }
@@ -362,10 +386,12 @@ function renderScoreStatus() {
   scoreStatus.textContent = messages[result.status];
 }
 
-export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed') {
+export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed', selectedRegion: Region = 'all') {
   gameId = crypto.randomUUID();
   stopClock(); stopCelebration();
   difficulty = selectedDifficulty in DIFFICULTIES ? selectedDifficulty : 'relaxed';
+  region = selectedRegion;
+  cityRounds = [];
   game = new Game(mode);
   picker.beginGame();
   locationPool = undefined;
@@ -383,7 +409,7 @@ export function startGame(mode: Mode, selectedDifficulty: Difficulty = 'relaxed'
 const menu = byId<HTMLDialogElement>('game-menu');
 byId('options').onclick = () => {
   byId('game-account').hidden = byId('open-account').hidden;
-  byId('menu-warning').hidden = DIFFICULTIES[difficulty] === null;
+  byId('menu-warning').hidden = roundTime() === null;
   menu.showModal();
 };
 byId('game-language').onclick = () => byId('language').click();
@@ -405,7 +431,7 @@ next.onclick = () => {
   if (busy) return;
   stopCelebration();
   if (game.state === 'summary') {
-    startGame(game.mode, difficulty);
+    startGame(game.mode, difficulty, region);
   } else {
     const phase = game.advance();
     if (phase === 'summary') showResult();

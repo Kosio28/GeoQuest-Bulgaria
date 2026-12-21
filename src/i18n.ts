@@ -143,6 +143,8 @@ Use arrow keys to move the map. Press Enter to place your guess at the center.|�
 Game round|Игрален рунд
 Explore connected images|Разгледай свързаните снимки
 Zoom in|Приближи
+Search cities|Търси градове
+Not enough Street View coverage in this city for five rounds. Choose another city or retry.|Няма достатъчно покритие на Street View в този град за пет рунда. Избери друг град или опитай отново.
 Zoom out|Отдалечи`;
 const bg: Record<string, string> = Object.fromEntries(pairs.split('\n').map(row => row.split('|')));
 export const lang = () => language;

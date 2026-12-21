@@ -16,10 +16,13 @@ body[data-page=home]:has(.stage:not([hidden])) .site-footer { display:none; }
 #start label:hover,#start label:has(:checked) { border-color:var(--color-primary); }
 #start label:has(:checked) { background:var(--color-soft); box-shadow:inset 0 0 0 1px var(--color-primary); color:var(--color-primary); }
 #start label:has(:focus-visible) { outline:3px solid var(--color-focus); outline-offset:3px; }
-#start input { position:absolute; top:var(--space-4); right:var(--space-4); margin:0; }
+#start input[type="radio"] { position:absolute; top:var(--space-4); right:var(--space-4); margin:0; }
 #start strong { font:800 1.3rem/1.2 var(--font-display); }
 .modes strong { margin-top:var(--space-2); }
 .modes small { line-height:1.35; }
+.region-control { display:grid; gap:var(--space-2); }
+#region,#city-search { width:100%; min-width:0; }
+#start #levels[hidden] { display:none; }
 #start #levels { grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-2); }
 #levels label { text-align:center; padding:var(--space-3) 0; }
 #levels input { opacity:0; }

@@ -141,6 +141,21 @@ test('leaderboard SQL, submissions and access controls in isolated Postgres', as
         assert.equal((await board()).total,26);
       } finally { await db.exec('reset role'); }
     });
+    await t.test('city scores are isolated and use a fixed 90 second timer', async () => {
+      await db.query("select set_config('request.jwt.claim.sub',$1,false)", [uuid(1)]);
+      await db.exec('set role authenticated');
+      const submitted = await db.query<{value:any}>("select public.submit_regional_game_score($1,'classic',25000,10000,null,'sofia') as value", [uuid(800)]);
+      assert.equal(submitted.rows[0].value.personal_best, true);
+      assert.equal((await board()).personal.score,24500);
+      const city = (await db.query<{value:any}>("select public.get_regional_leaderboard(p_region=>'sofia') as value")).rows[0].value;
+      assert.equal(city.total,1);
+      assert.equal(city.personal.score,25000);
+      assert.equal(city.completed_games,1);
+      assert.equal((await db.query<{value:any}>("select public.get_regional_leaderboard(p_region=>'varna') as value")).rows[0].value.total,0);
+      assert.deepEqual((await db.query("select region,difficulty,time_limit_seconds from public.game_scores where id=$1",[uuid(800)])).rows,[{region:'sofia',difficulty:null,time_limit_seconds:90}]);
+      await assert.rejects(db.query("select public.submit_regional_game_score($1,'classic',1,1,'hard','sofia')",[uuid(801)]),/Invalid region/);
+      await db.exec('reset role');
+    });
     await t.test('anonymous auth accounts remain ineligible',async()=>{
       await db.query('insert into auth.users(id,is_anonymous) values($1,true)',[uuid(27)]);
       await db.query("insert into public.game_scores(user_id,id,mode,total_points,duration_ms,completed_at) values($1,$2,'classic',25000,1,now())",[uuid(27),uuid(700)]);

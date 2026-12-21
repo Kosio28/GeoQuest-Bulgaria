@@ -1,3 +1,4 @@
+import { setupRegionSelect } from './region-control.ts';
 import { t } from './i18n.ts';
 import './play.css';
 import './home.css';
@@ -22,6 +23,16 @@ for (const [key, seconds] of Object.entries(DIFFICULTIES)) {
   levels.append(label);
 }
 initializeLanguage();
+const region = document.querySelector<HTMLSelectElement>('#region')!;
+const selectedRegion = setupRegionSelect(region, document.querySelector<HTMLInputElement>('#city-search')!);
+const updateRegion = () => {
+  const city = selectedRegion() !== 'all';
+  (levels as HTMLFieldSetElement).disabled = city;
+  (levels as HTMLElement).hidden = city;
+  document.getElementById('city-time')!.hidden = !city;
+};
+region.onchange = updateRegion;
+updateRegion();
 document.querySelector<HTMLButtonElement>('#how')!.onclick = () => document.querySelector<HTMLDialogElement>('#guide')!.showModal();
 let gameModule: Promise<typeof import('./play.ts')> | undefined;
 function loadGame() {
@@ -38,7 +49,7 @@ form.onsubmit = async event => {
   status.textContent = t('Loading the game…');
   try {
     const { startGame } = await loadGame();
-    startGame(mode, new FormData(form).get('difficulty') as Difficulty);
+    startGame(mode, new FormData(form).get('difficulty') as Difficulty, selectedRegion());
     status.textContent = '';
   } catch {
     status.textContent = t('The game could not load. Check your connection and try again.');

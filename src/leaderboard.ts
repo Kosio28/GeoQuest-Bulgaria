@@ -1,3 +1,4 @@
+import { setupRegionSelect } from './region-control.ts';
 import { initializeShell } from './ui.ts';
 import './leaderboard.css';
 import { getSupabaseClient } from './supabase-client.ts';
@@ -68,7 +69,8 @@ async function load() {
   el<HTMLButtonElement>('previous').disabled = el<HTMLButtonElement>('more').disabled = true;
   try {
     if (!client) throw new Error('Configuration unavailable');
-    const {data,error} = await client.rpc('get_leaderboard',{
+    const {data,error} = await client.rpc('get_regional_leaderboard',{
+      p_region:el<HTMLSelectElement>('region').value || 'all',
       p_mode:el<HTMLSelectElement>('mode').value || null,
       p_offset:offset,
       p_difficulty:el<HTMLSelectElement>('difficulty').value || null
@@ -84,6 +86,14 @@ async function load() {
 }
 initializeShell('leaderboard');
 initializeLanguage();
+const getRegion = setupRegionSelect(el<HTMLSelectElement>('region'));
+el('region').onchange = () => {
+  const difficulty = el<HTMLSelectElement>('difficulty');
+  difficulty.disabled = getRegion() !== 'all';
+  if (difficulty.disabled) difficulty.value = '';
+  offset = 0;
+  void load();
+};
 el('difficulty').onchange = el('mode').onchange = () => { offset=0; void load(); };
 el('more').onclick = () => { offset+=20; void load(); };
 el('previous').onclick = () => { offset=Math.max(0,offset-20); void load(); };

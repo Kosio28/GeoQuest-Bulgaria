@@ -20,6 +20,12 @@
           <label><input type="radio" name="mode" value="no-move"><span data-icon="pin"></span>
             <strong>No Move</strong><small data-en="Pan and zoom only" data-bg="Само оглед и увеличение"></small></label>
         </fieldset>
+        <div class="region-control">
+          <label for="region" data-en="Region" data-bg="Регион">Region</label>
+          <input id="city-search" type="search" data-label="Search cities" placeholder="Search cities">
+          <select id="region" name="region"></select>
+          <p id="city-time" hidden data-en="City games · 1:30 per round" data-bg="Градска игра · 1:30 на рунд"></p>
+        </div>
         <fieldset id="levels">
           <legend>Difficulty <span data-en="· Time per round" data-bg="· Време за рунд"></span></legend>
         </fieldset>

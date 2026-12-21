@@ -9,6 +9,7 @@ export const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 export interface CompletedScore {
   id: string;
   mode: Mode;
+  region?: string;
   difficulty?: Difficulty | null;
   time_limit_seconds?: number | null;
   scoring_version?: string | null;

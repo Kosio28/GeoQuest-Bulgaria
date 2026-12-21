@@ -1,3 +1,4 @@
+import { regionName } from './regions.ts';
 import { t, lang } from './i18n.ts';
 import type { User } from '@supabase/supabase-js';
 import { getSupabaseClient } from './supabase-client.ts';
@@ -71,7 +72,7 @@ export async function connectAccount() {
     byId('account-best').textContent = display.textContent;
   }
   async function loadBest(owner: string) {
-    const { data, error } = await client.from('game_scores').select('total_points').eq('user_id', owner).or('scoring_version.eq.distance-v1,scoring_version.is.null').order('total_points', { ascending: false }).limit(1);
+    const { data, error } = await client.from('game_scores').select('total_points').eq('user_id', owner).eq('region', 'all').or('scoring_version.eq.distance-v1,scoring_version.is.null').order('total_points', { ascending: false }).limit(1);
     if (user?.id !== owner) return;
     best = error ? undefined : data?.[0]?.total_points ?? null;
     renderBest();
@@ -105,7 +106,7 @@ export async function connectAccount() {
     historyStatus.textContent = t('Loading scores…');
     try {
       const { data, error } = await client.from('game_scores')
-        .select('id,mode,total_points,duration_ms,completed_at')
+        .select('id,mode,total_points,duration_ms,completed_at,region')
         .eq('user_id', owner).order('completed_at', { ascending: false }).order('id', { ascending: false })
         .range(offset, offset + pageSize);
       if (request !== historyRequest || !dialog.open) return;
@@ -118,7 +119,7 @@ export async function connectAccount() {
         total.textContent = points.format(score.total_points) + ' ' + t('pts');
         const detail = document.createElement('span');
         const seconds = Math.floor(score.duration_ms / 1000);
-        detail.textContent = (score.mode === 'classic' ? t('Classic') : t('No Move')) + ' · ' +
+        detail.textContent = (score.mode === 'classic' ? t('Classic') : t('No Move')) + ' · ' + regionName(score.region ?? 'all', document.documentElement.lang === 'bg' ? 'bg' : 'en') + ' · ' +
           Math.floor(seconds / 60) + ' ' + t('min') + ' ' + seconds % 60 + ' ' + t('s') + ' · ' + date.format(new Date(score.completed_at));
         row.append(detail, total);
         scores.append(row);
@@ -155,9 +156,10 @@ export async function connectAccount() {
     if (active) return active;
     const write = (async () => {
       try {
-        const { data, error } = await client.rpc('submit_game_score', {
+        const { data, error } = await client.rpc('submit_regional_game_score', {
           p_id: score.id, p_mode: score.mode, p_points: score.total_points, p_duration: score.duration_ms,
           p_difficulty: score.difficulty ?? null,
+          p_region: score.region ?? 'all',
         });
         if (error) return false;
         pending.delete(key);
