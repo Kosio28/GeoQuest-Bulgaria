@@ -71,14 +71,35 @@
       </div>
     </form>
   </dialog>
-  <dialog class="modal" id="admin-editor" aria-labelledby="admin-editor-title">
+  <dialog class="modal admin-editor" id="admin-editor" aria-labelledby="admin-editor-title">
     <form id="admin-editor-form">
-      <h2 id="admin-editor-title" data-dynamic></h2>
+      <div class="account-heading"><h2 id="admin-editor-title" data-dynamic></h2></div>
       <div class="admin-editor-fields">
-        <div><label for="draft-name" data-en="Location name" data-bg="Име на мястото">Име на мястото</label><input id="draft-name" maxlength="80" required></div>
-        <div><label for="draft-long" data-en="Longitude" data-bg="Географска дължина">Географска дължина</label><input id="draft-long" inputmode="decimal" maxlength="24" required></div>
-        <div><label for="draft-lat" data-en="Latitude" data-bg="Географска ширина">Географска ширина</label><input id="draft-lat" inputmode="decimal" maxlength="24" required></div>
-        <div><label for="draft-env" data-en="Environment" data-bg="Среда">Среда</label><select id="draft-env"><option value="unknown" data-en="Unknown" data-bg="Неизвестна">Неизвестна</option><option value="urban" data-en="Urban" data-bg="Градска">Градска</option><option value="rural" data-en="Rural" data-bg="Извънградска">Извънградска</option></select></div>
+        <div class="admin-editor-name"><label for="draft-name" data-en="Location name" data-bg="Име на мястото">Име на мястото</label><input id="draft-name" maxlength="80" required></div>
+        <div class="admin-editor-environment"><label for="draft-env" data-en="Environment" data-bg="Среда">Среда</label><select id="draft-env"><option value="unknown" data-en="Unknown" data-bg="Неизвестна">Неизвестна</option><option value="urban" data-en="Urban" data-bg="Градска">Градска</option><option value="rural" data-en="Rural" data-bg="Извънградска">Извънградска</option></select><small data-en="Suggested near classified locations. You can change it." data-bg="Предлага се близо до класифицирани места. Можеш да го промениш.">Предлага се близо до класифицирани места. Можеш да го промениш.</small></div>
+        <section class="admin-location-picker" data-label="Location picker" aria-label="Location picker">
+          <div class="admin-location-panel">
+            <p class="hint" id="draft-map-help" data-en="Click the map or drag the pin to choose a location." data-bg="Кликни върху картата или премести маркера, за да избереш място.">Кликни върху картата или премести маркера, за да избереш място.</p>
+            <div id="draft-map" role="region" aria-label="Location selection map" data-label="Location selection map" aria-describedby="draft-map-help"></div>
+            <p id="draft-map-status" role="status" aria-live="polite" data-dynamic></p>
+            <button type="button" id="draft-map-retry" data-en="Retry map" data-bg="Опитай картата отново" hidden>Опитай картата отново</button>
+          </div>
+          <div class="admin-location-panel">
+            <p class="hint" data-en="Street View preview" data-bg="Преглед в Street View">Преглед в Street View</p>
+            <div id="draft-street-view" role="region" aria-label="Street View preview" data-label="Street View preview" aria-busy="false">
+              <p id="draft-street-status" role="status" aria-live="polite" data-dynamic></p>
+              <button type="button" id="draft-street-retry" data-en="Retry Street View" data-bg="Опитай Street View отново" hidden>Опитай Street View отново</button>
+            </div>
+          </div>
+        </section>
+        <details class="admin-advanced" id="draft-advanced">
+          <summary data-en="Advanced coordinates" data-bg="Разширени координати">Разширени координати</summary>
+          <div class="admin-coordinate-field">
+            <label for="draft-coordinates" data-en="Coordinates (latitude, longitude)" data-bg="Координати (ширина, дължина)">Координати (ширина, дължина)</label>
+            <input id="draft-coordinates" inputmode="decimal" autocomplete="off" placeholder="42.69770, 23.32190" aria-describedby="draft-coordinate-help">
+            <small id="draft-coordinate-help" data-en="Enter decimal degrees, latitude first." data-bg="Въведи десетични градуси, първо географската ширина.">Въведи десетични градуси, първо географската ширина.</small>
+          </div>
+        </details>
       </div>
       <p id="draft-feedback" role="status" aria-live="polite" data-dynamic></p>
       <div class="account-actions"><button type="button" id="draft-cancel" data-en="Cancel" data-bg="Отказ">Отказ</button><button type="submit" class="primary" id="draft-save" data-en="Save draft" data-bg="Запази черновата">Запази черновата</button></div>
@@ -110,7 +131,7 @@
     </div>
     <p data-en="Test round. Scores and history are disabled." data-bg="Тестов рунд. Точки и история не се записват.">Тестов рунд. Точки и история не се записват.</p>
     <p id="location-preview-status" role="status" data-dynamic></p>
-    <div id="location-preview-viewer" role="region" data-label="Street View panorama" aria-label="Street View panorama" hidden></div>
+    <div id="location-preview-viewer-slot"><div id="location-preview-viewer" role="region" data-label="Street View preview" aria-label="Street View preview" hidden></div></div>
   </dialog>
   <script type="module" src="/src/admin.ts"></script>
 </body>

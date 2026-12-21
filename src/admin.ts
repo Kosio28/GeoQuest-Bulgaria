@@ -3,9 +3,10 @@ import { initializeLeaderboardAdmin } from './admin-leaderboard.ts';
 import { initializeShell, showToast } from './ui.ts';
 import { initializeLanguage, lang } from './i18n.ts';
 import { getSupabaseClient } from './supabase-client.ts';
-import { catalogDraft, catalogStatuses, type CatalogRow, type CatalogStatus } from './admin-catalog.ts';
+import { catalogDraft, parseCatalogCoordinates, suggestEnvironment, catalogStatuses, type CatalogRow, type CatalogStatus } from './admin-catalog.ts';
 
 import { regionOf, type Environment } from './location-catalog.ts';
+import { googleAuthenticationSignal, googleRequestSignal, loadGoogleMaps, waitForGoogle } from './google-maps.ts';
 
 initializeShell('admin');
 initializeLanguage();
@@ -227,15 +228,236 @@ async function checkAccess() {
     if (data === true) void load(true);
   } catch { if (rev === accessRev) setAccess('error'); }
 }
+const editorDialog = el<HTMLDialogElement>('admin-editor');
+const coordinateInput = el<HTMLInputElement>('draft-coordinates');
+const editorCenter = { lat: 42.72, lng: 25.3 };
+let editorMap: google.maps.Map | undefined;
+let editorMarker: google.maps.Marker | undefined;
+let editorMapTheme: 'LIGHT' | 'DARK' | undefined;
+let editorMapState: 'idle' | 'loading' | 'ready' | 'error' = 'idle';
+let editorMapTask: Promise<void> | undefined;
+const editorMapEvents: google.maps.MapsEventListener[] = [];
+const editorMarkerEvents: google.maps.MapsEventListener[] = [];
+let editorPreviewTimer: number | undefined;
+const environmentInput = el<HTMLSelectElement>('draft-env');
+let environmentManuallySelected = false;
+environmentInput.addEventListener('change', () => { environmentManuallySelected = true; });
+
+function currentMapTheme(): 'LIGHT' | 'DARK' {
+  return document.documentElement.dataset.theme === 'light' ? 'LIGHT' : 'DARK';
+}
+
+function renderEditorMapStatus() {
+  const status = el('draft-map-status');
+  status.textContent = editorMapState === 'error'
+    ? !mapsKey ? tr('Google Maps is not configured in this build.', 'Google Maps не е настроен в тази версия.')
+      : googleAuthenticationSignal.aborted ? tr('Google Maps authorization failed. Check the API key and website restrictions.', 'Оторизацията на Google Maps е неуспешна. Провери API ключа и ограниченията за сайта.')
+      : tr('Google Maps could not load. Retry or enter coordinates manually.', 'Google Maps не се зареди. Опитай отново или въведи координатите ръчно.')
+    : editorMapState === 'loading' ? tr('Loading map…', 'Зареждане на картата…') : '';
+  el('draft-map').hidden = editorMapState === 'error';
+  el('draft-map-retry').hidden = editorMapState !== 'error' || !mapsKey || googleAuthenticationSignal.aborted;
+}
+
+function disposeEditorMap() {
+  for (const listener of editorMapEvents.splice(0)) listener.remove();
+  for (const listener of editorMarkerEvents.splice(0)) listener.remove();
+  if (editorMarker) {
+    google.maps.event.clearInstanceListeners(editorMarker);
+    editorMarker.setMap(null);
+  }
+  if (editorMap) {
+    google.maps.event.clearInstanceListeners(editorMap);
+    editorMap.unbindAll();
+  }
+  editorMap = undefined;
+  editorMarker = undefined;
+  editorMapTheme = undefined;
+  el('draft-map').replaceChildren();
+}
+
+function syncEditorMarker(recenter = false) {
+  const point = parseCatalogCoordinates(coordinateInput.value);
+  if (!editorMap || !editorMarker) return;
+  if (!point) {
+    editorMarker.setMap(null);
+    return;
+  }
+  const position = { lat: point[1], lng: point[0] };
+  editorMarker.setPosition(position);
+  editorMarker.setMap(editorMap);
+  if (recenter) editorMap.panTo(position);
+}
+
+function setEditorCoordinates(lat: number, lng: number) {
+  coordinateInput.value = lat.toFixed(5) + ', ' + lng.toFixed(5);
+  const point = parseCatalogCoordinates(coordinateInput.value);
+  editError = point ? undefined : 'coordinates';
+  if (!environmentManuallySelected) environmentInput.value = point ? suggestEnvironment(point) : 'unknown';
+  renderDialogs();
+  syncEditorMarker(true);
+  scheduleDraftPreview(point);
+}
+
+async function initializeEditorMap() {
+  const theme = currentMapTheme();
+  if (!mapsKey || googleAuthenticationSignal.aborted) {
+    editorMapState = 'error';
+    renderEditorMapStatus();
+    return;
+  }
+  if (editorMap && editorMapTheme === theme) {
+    syncEditorMarker();
+    return;
+  }
+  if (editorMap) disposeEditorMap();
+  if (editorMapTask) return editorMapTask;
+  editorMapState = 'loading';
+  renderEditorMapStatus();
+  editorMapTask = (async () => {
+    try {
+      const signal = googleRequestSignal(new AbortController().signal, 12000);
+      const [maps] = await waitForGoogle(loadGoogleMaps(mapsKey), signal);
+      const markerLibrary = await waitForGoogle(google.maps.importLibrary('marker') as Promise<google.maps.MarkerLibrary>, signal);
+      if (theme !== currentMapTheme() || !editorDialog.open || access !== 'allowed') {
+        editorMapState = 'idle';
+        return;
+      }
+      const point = parseCatalogCoordinates(coordinateInput.value);
+      const center = point ? { lat: point[1], lng: point[0] } : editorCenter;
+      const surface = document.createElement('div');
+      surface.className = 'admin-map-surface';
+      el('draft-map').replaceChildren(surface);
+      editorMap = new maps.Map(surface, {
+        center,
+        zoom: point ? 13 : 7,
+        colorScheme: theme,
+        controlSize: 44,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        clickableIcons: false,
+      });
+      editorMapTheme = theme;
+      editorMarker = new markerLibrary.Marker({
+        map: point ? editorMap : null,
+        position: point ? center : undefined,
+        draggable: true,
+      });
+      editorMapEvents.push(editorMap.addListener('click', (event: google.maps.MapMouseEvent) => {
+        if (event.latLng) setEditorCoordinates(event.latLng.lat(), event.latLng.lng());
+      }));
+      editorMarkerEvents.push(editorMarker.addListener('dragend', () => {
+        const point = editorMarker?.getPosition();
+        if (point) setEditorCoordinates(point.lat(), point.lng());
+      }));
+      const tilesReady = new Promise<void>(resolve => {
+        editorMapEvents.push(google.maps.event.addListenerOnce(editorMap!, 'tilesloaded', resolve));
+      });
+      await waitForGoogle(tilesReady, signal);
+      signal.throwIfAborted();
+      editorMapState = 'ready';
+      syncEditorMarker();
+    } catch (error) {
+      console.error('Admin Google Maps failed to load', error);
+      disposeEditorMap();
+      editorMapState = 'error';
+    } finally {
+      editorMapTask = undefined;
+      renderEditorMapStatus();
+      if (editorMapState === 'idle' && editorDialog.open && access === 'allowed' && theme !== currentMapTheme()) {
+        void initializeEditorMap();
+      }
+    }
+  })();
+  return editorMapTask;
+}
+
+el<HTMLButtonElement>('draft-map-retry').onclick = () => void initializeEditorMap();
+
+const editorThemeObserver = new MutationObserver(() => {
+  if (!editorDialog.open || !editorMap || editorMapTheme === currentMapTheme()) return;
+  disposeEditorMap();
+  editorMapState = 'idle';
+  void initializeEditorMap();
+});
+editorThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+googleAuthenticationSignal.addEventListener('abort', () => {
+  editorMapState = 'error';
+  renderEditorMapStatus();
+});
+
+function scheduleDraftPreview(point: [number, number] | undefined, delay = 450) {
+  if (editorPreviewTimer !== undefined) window.clearTimeout(editorPreviewTimer);
+  if (previewRequest) {
+    previewRequest.abort();
+    previewRequest = undefined;
+  }
+  void previewViewer?.then(viewer => viewer.hide(), () => {});
+  if (!editorDialog.open) return;
+  previewMode = 'editor';
+  previewState = mapsKey ? (point ? 'loading' : 'idle') : 'configuration';
+  renderPreview();
+  if (!point || !mapsKey) return;
+  editorPreviewTimer = window.setTimeout(() => {
+    editorPreviewTimer = undefined;
+    if (!editorDialog.open) return;
+    void openPreview({
+      name: el<HTMLInputElement>('draft-name').value.trim() || tr('Street View preview', 'Преглед в Street View'),
+      latitude: point[1],
+      longitude: point[0],
+    }, 'editor');
+  }, delay);
+}
+
 function openEditor(row?: CatalogRow) {
-  edit = row; editError = undefined;
+  if (access !== 'allowed') return;
+  edit = row;
+  editError = undefined;
+  environmentManuallySelected = Boolean(row);
   el<HTMLInputElement>('draft-name').value = row?.name ?? '';
-  el<HTMLInputElement>('draft-long').value = String(row?.longitude ?? '');
-  el<HTMLInputElement>('draft-lat').value = String(row?.latitude ?? '');
+  coordinateInput.value = row ? row.latitude + ', ' + row.longitude : '';
   el<HTMLSelectElement>('draft-env').value = row?.environment ?? 'unknown';
   renderDialogs();
-  el<HTMLDialogElement>('admin-editor').showModal();
+  editorDialog.showModal();
+  movePreviewSurface('editor');
+  previewMode = 'editor';
+  previewState = mapsKey ? 'idle' : 'configuration';
+  renderPreview();
+  if (editorMap) {
+    editorMap.setCenter(row ? { lat: row.latitude, lng: row.longitude } : editorCenter);
+    editorMap.setZoom(row ? 13 : 7);
+  }
+  void initializeEditorMap();
+  const point = parseCatalogCoordinates(coordinateInput.value);
+  if (point) scheduleDraftPreview(point, 100);
 }
+
+coordinateInput.addEventListener('change', () => {
+  const point = parseCatalogCoordinates(coordinateInput.value);
+  if (point) setEditorCoordinates(point[1], point[0]);
+  else {
+    editorMarker?.setMap(null);
+    if (!environmentManuallySelected) environmentInput.value = 'unknown';
+    editError = 'coordinates';
+    renderDialogs();
+    scheduleDraftPreview(undefined);
+  }
+});
+el<HTMLButtonElement>('draft-street-retry').onclick = () => {
+  const point = parseCatalogCoordinates(coordinateInput.value);
+  if (point) scheduleDraftPreview(point, 0);
+};
+editorDialog.addEventListener('close', () => {
+  if (editorPreviewTimer !== undefined) window.clearTimeout(editorPreviewTimer);
+  editorPreviewTimer = undefined;
+  if (previewMode === 'editor') {
+    stopPreview();
+    previewMode = undefined;
+    previewSurface.hidden = true;
+    movePreviewSurface('published');
+  }
+});
+window.addEventListener('languagechange', renderEditorMapStatus);
 el<HTMLFormElement>('admin-filters').onsubmit = event => {
   event.preventDefault();
   filter = { prefix: el<HTMLInputElement>('admin-search').value.trim(), status: el<HTMLSelectElement>('admin-filter-status').value };
@@ -253,9 +475,16 @@ el<HTMLDialogElement>('admin-delete').oncancel = event => { if (deleteBusy) even
 el<HTMLFormElement>('admin-editor-form').onsubmit = async event => {
   event.preventDefault();
   if (!client || access !== 'allowed' || saveBusy) return;
-  const draft = catalogDraft(el<HTMLInputElement>('draft-name').value, el<HTMLInputElement>('draft-long').value,
-    el<HTMLInputElement>('draft-lat').value, el<HTMLSelectElement>('draft-env').value);
-  if (!draft.row) { editError = draft.error; renderDialogs(); return; }
+  const coordinates = parseCatalogCoordinates(coordinateInput.value);
+  const draft = catalogDraft(el<HTMLInputElement>('draft-name').value, coordinates ? String(coordinates[0]) : '',
+    coordinates ? String(coordinates[1]) : '', el<HTMLSelectElement>('draft-env').value);
+  if (!draft.row) {
+    editError = draft.error;
+    if (draft.error === 'coordinates') el<HTMLDetailsElement>('draft-advanced').open = true;
+    renderDialogs();
+    if (draft.error === 'coordinates') coordinateInput.focus();
+    return;
+  }
   const revision = accessRev;
   const dialog = el<HTMLDialogElement>('admin-editor');
   const save = el<HTMLButtonElement>('draft-save');
@@ -335,39 +564,65 @@ el<HTMLFormElement>('admin-transition-form').onsubmit = async event => {
 };
 const previewDialog = el<HTMLDialogElement>('location-preview');
 const previewSurface = el('location-preview-viewer');
+const previewPublishedSlot = el('location-preview-viewer-slot');
+const previewEditorSlot = el('draft-street-view');
 const previewLifetime = new AbortController();
 let previewRequest: AbortController | undefined;
 let previewViewer: Promise<import('./panorama.ts').StreetViewGame> | undefined;
-let previewState: 'loading' | 'ready' | 'unavailable' | 'configuration' | 'error' = 'loading';
+let previewState: 'idle' | 'loading' | 'ready' | 'unavailable' | 'configuration' | 'error' = 'idle';
+let previewMode: 'editor' | 'published' | undefined;
+
+function movePreviewSurface(mode: 'editor' | 'published') {
+  (mode === 'editor' ? previewEditorSlot : previewPublishedSlot).append(previewSurface);
+}
 
 function renderPreview() {
-  el('location-preview-status').textContent = ({
-    loading: tr('Looking for Street View coverage…', 'Търсене на покритие в Street View…'),
-    ready: '',
-    unavailable: tr('No Street View coverage was found within 150 m.', 'Няма покритие в Street View до 150 м.'),
-    configuration: tr('Google Maps is not configured.', 'Google Maps не е настроен.'),
-    error: tr('Street View could not load. Close and reopen the preview to retry.', 'Street View не се зареди. Затвори и отвори прозореца отново.'),
-  })[previewState];
+  if (previewMode === 'editor') {
+    el('draft-street-status').textContent = ({
+      idle: tr('Select a point on the map to preview Street View.', 'Избери точка на картата, за да прегледаш Street View.'),
+      loading: tr('Checking Street View coverage…', 'Проверка на покритието в Street View…'),
+      ready: '',
+      unavailable: tr('No Street View preview was found within 150 m.', 'Не е намерен преглед в Street View до 150 м.'),
+      configuration: tr('Google Maps is not configured in this build.', 'Google Maps не е настроен в тази версия.'),
+      error: tr('Street View could not load. Try the preview again.', 'Street View не се зареди. Опитай прегледа отново.'),
+    })[previewState];
+    previewEditorSlot.setAttribute('aria-busy', String(previewState === 'loading'));
+    el<HTMLButtonElement>('draft-street-retry').hidden = previewState !== 'error';
+  } else if (previewMode === 'published') {
+    el('location-preview-status').textContent = ({
+      idle: '',
+      loading: tr('Looking for Street View coverage…', 'Търсене на покритие в Street View…'),
+      ready: '',
+      unavailable: tr('No Street View coverage was found within 150 m.', 'Няма покритие в Street View до 150 м.'),
+      configuration: tr('Google Maps is not configured.', 'Google Maps не е настроен.'),
+      error: tr('Street View could not load. Close and reopen the preview to retry.', 'Street View не се зареди. Затвори и отвори прозореца отново.'),
+    })[previewState];
+  }
   previewSurface.hidden = previewState !== 'ready';
 }
 
 function stopPreview() {
   previewRequest?.abort();
   previewRequest = undefined;
-  void previewViewer?.then(viewer => {
-    if (!previewDialog.open) viewer.hide();
-  }, () => {});
+  void previewViewer?.then(viewer => viewer.hide(), () => {});
 }
 
-async function openPreview(row: CatalogRow) {
-  if (access !== 'allowed' || row.status !== 'published' || previewDialog.open) return;
+async function openPreview(
+  row: Pick<CatalogRow, 'name' | 'latitude' | 'longitude'>,
+  mode: 'editor' | 'published' = 'published',
+) {
+  if (access !== 'allowed' || (mode === 'editor' ? !editorDialog.open : previewDialog.open)) return;
   stopPreview();
   const request = new AbortController();
   previewRequest = request;
-  el('location-preview-title').textContent = row.name;
+  previewMode = mode;
+  movePreviewSurface(mode);
+  if (mode === 'published') {
+    el('location-preview-title').textContent = row.name;
+    previewDialog.showModal();
+  }
   previewState = mapsKey ? 'loading' : 'configuration';
   renderPreview();
-  previewDialog.showModal();
   if (!mapsKey) return;
 
   try {
@@ -387,15 +642,26 @@ async function openPreview(row: CatalogRow) {
       viewer.setNavigation(true);
       previewState = 'ready';
     }
-  } catch {
+  } catch (error) {
     if (request.signal.aborted) return;
+    console.error('Admin Street View failed to load', error);
     previewState = 'error';
-    void previewViewer?.then(viewer => { if (previewRequest === request) viewer.hide(); }, () => {});
+    void previewViewer?.then(viewer => viewer.hide(), () => {});
   }
-  renderPreview();
+  if (previewRequest === request) renderPreview();
 }
 
-previewDialog.addEventListener('close', () => { if (!previewDialog.open) stopPreview(); });
+function stopAndReturnPreviewSurface() {
+  stopPreview();
+  previewMode = undefined;
+  previewState = 'idle';
+  previewSurface.hidden = true;
+  movePreviewSurface('published');
+}
+
+previewDialog.addEventListener('close', () => {
+  if (!previewDialog.open && previewMode === 'published') stopAndReturnPreviewSurface();
+});
 window.addEventListener('languagechange', renderPreview);
 window.addEventListener('pagehide', event => {
   if (event.persisted) return;
