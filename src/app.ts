@@ -1,4 +1,4 @@
-import { setupRegionSelect } from './region-control.ts';
+import { setupGameRegionPicker } from './region-control.ts';
 import { t } from './i18n.ts';
 import './play.css';
 import './home.css';
@@ -23,15 +23,15 @@ for (const [key, seconds] of Object.entries(DIFFICULTIES)) {
   levels.append(label);
 }
 initializeLanguage();
-const region = document.querySelector<HTMLSelectElement>('#region')!;
-const selectedRegion = setupRegionSelect(region, document.querySelector<HTMLInputElement>('#city-search')!);
+const region = document.querySelector<HTMLButtonElement>('#region')!;
+const selectedRegion = setupGameRegionPicker(region, document.querySelector<HTMLInputElement>('#city-search')!, document.querySelector<HTMLElement>('#region-menu')!, document.querySelector<HTMLElement>('#region-options')!);
 const updateRegion = () => {
   const city = selectedRegion() !== 'all';
   (levels as HTMLFieldSetElement).disabled = city;
   (levels as HTMLElement).hidden = city;
   document.getElementById('city-time')!.hidden = !city;
 };
-region.onchange = updateRegion;
+region.addEventListener('change', updateRegion);
 updateRegion();
 document.querySelector<HTMLButtonElement>('#how')!.onclick = () => document.querySelector<HTMLDialogElement>('#guide')!.showModal();
 let gameModule: Promise<typeof import('./play.ts')> | undefined;

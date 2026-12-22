@@ -21,7 +21,14 @@ body[data-page=home]:has(.stage:not([hidden])) .site-footer { display:none; }
 .modes strong { margin-top:var(--space-2); }
 .modes small { line-height:1.35; }
 .region-control { display:grid; gap:var(--space-2); }
-#region,#city-search { width:100%; min-width:0; }
+.region-picker { position:relative; }
+#region { width:100%; min-width:0; min-height:44px; display:flex; align-items:center; justify-content:space-between; text-align:left; color:var(--color-text); background:var(--color-surface); }
+.region-menu { position:absolute; z-index:5; inset:calc(100% + var(--space-1)) 0 auto; padding:var(--space-2); background:var(--color-surface); border:1px solid var(--color-border-strong); border-radius:var(--radius-control); box-shadow:var(--shadow-overlay); }
+.region-menu[hidden] { display:none; }
+#city-search { margin-bottom:var(--space-2); }
+#region-options { display:grid; max-height:min(16rem,40dvh); overflow-y:auto; overscroll-behavior:contain; }
+.region-option { width:100%; justify-content:flex-start; border:0; border-radius:var(--radius-sm); text-align:left; color:var(--color-text); background:transparent; }
+.region-option[aria-selected=true] { color:var(--color-primary); background:var(--color-soft); }
 #start #levels[hidden] { display:none; }
 #start #levels { grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-2); }
 #levels label { text-align:center; padding:var(--space-3) 0; }

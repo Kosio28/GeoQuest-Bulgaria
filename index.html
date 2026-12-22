@@ -21,9 +21,14 @@
             <strong>No Move</strong><small data-en="Pan and zoom only" data-bg="Само оглед и увеличение"></small></label>
         </fieldset>
         <div class="region-control">
-          <label for="region" data-en="Region" data-bg="Регион">Region</label>
-          <input id="city-search" type="search" data-label="Search cities" placeholder="Search cities">
-          <select id="region" name="region"></select>
+          <label id="region-label" data-en="Region" data-bg="Регион">Region</label>
+          <div class="region-picker">
+            <button id="region" type="button" aria-labelledby="region-label region-value" aria-haspopup="listbox" aria-expanded="false"><span id="region-value"></span><span aria-hidden="true">⌄</span></button>
+            <div id="region-menu" class="region-menu" hidden>
+              <input id="city-search" type="search" data-label="Search cities" placeholder="Search cities" aria-label="Search cities" autocomplete="off">
+              <div id="region-options" role="listbox" aria-labelledby="region-label"></div>
+            </div>
+          </div>
           <p id="city-time" hidden data-en="City games · 1:30 per round" data-bg="Градска игра · 1:30 на рунд"></p>
         </div>
         <fieldset id="levels">
